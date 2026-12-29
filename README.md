@@ -1,18 +1,19 @@
 <p align="center"><img src="src/icons/shuzhai-96.png" width="78" alt="书斋"></p>
 <h1 align="center">书斋 · Shuzhai</h1>
 <p align="center">整理微信和本地文件夹里的书与论文。先核对，再归档，原件留在原处。</p>
+<h3 align="center"><a href="https://github.com/Mondwacht/zotero-shuzhai/raw/refs/heads/main/downloads/v1.5.2/Shuzhai-1.5.2-Windows-x64.exe">↓ Windows 版下载（EXE）</a>　·　<a href="https://github.com/Mondwacht/zotero-shuzhai/raw/refs/heads/main/downloads/v1.5.2/Shuzhai-1.5.2-macOS.dmg">↓ Mac 版下载（DMG）</a></h3>
 <p align="center"><a href="https://shuzhai.victoriousauk33.chatgpt.site/">产品官网</a>　·　<a href="downloads/v1.5.2/">安装指南</a>　·　<a href="PRIVACY.md">数据和隐私</a>　·　<a href="CHANGELOG.md">更新记录</a>　·　<a href="README.en.md">English</a></p>
 
 ## 桌面独立版 1.5.2
 
 不用安装 Zotero。选择本地目录后，书斋会标出完全相同的文件，给出分类建议，并把你选中的文献复制到指定文件夹。
 
-| 平台 | 仓库内下载 | 使用前请留意 |
+| 平台 | 直接下载 | 使用前请留意 |
 | --- | --- | --- |
-| macOS 13+ · Apple 芯片和 Intel | [DMG · 438 KiB](downloads/v1.5.2/Shuzhai-1.5.2-macOS.dmg) | 已在 Apple 芯片上启动测试。仅临时签名，未公证。 |
-| Windows 10 / 11 · x64 | [EXE · 6.2 MiB](downloads/v1.5.2/Shuzhai-1.5.2-Windows-x64.exe) | 单文件试用版，需 WebView2。未签名，尚未在 Windows 真机启动验证。 |
+| macOS 13+ · Apple 芯片和 Intel | [DMG · 438 KiB](https://github.com/Mondwacht/zotero-shuzhai/raw/refs/heads/main/downloads/v1.5.2/Shuzhai-1.5.2-macOS.dmg) | 已在 Apple 芯片上启动测试。仅临时签名，未公证。 |
+| Windows 10 / 11 · x64 | [EXE · 6.2 MiB](https://github.com/Mondwacht/zotero-shuzhai/raw/refs/heads/main/downloads/v1.5.2/Shuzhai-1.5.2-Windows-x64.exe) | 单文件试用版，需 WebView2。未签名，尚未在 Windows 真机启动验证。 |
 
-仓库仅成员可见。在 GitHub 文件页选择 **Download raw file** 可保存原文件。[获取 SHA-256 校验清单](downloads/v1.5.2/SHA256SUMS.txt)。对外分享请使用[官网下载页](https://shuzhai.victoriousauk33.chatgpt.site/#download)。
+[获取 SHA-256 校验清单](downloads/v1.5.2/SHA256SUMS.txt) · [官网下载页](https://shuzhai.victoriousauk33.chatgpt.site/#download)
 
 ## 第一次整理
 
