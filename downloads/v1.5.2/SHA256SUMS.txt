@@ -1,0 +1,2 @@
+2320b955381bd5a98aae6b52effee1f560dcbdb60a0c8cc924a3d85e97b76f11  Shuzhai-1.5.2-Windows-x64.exe
+aa7e6b01767f4c238ea7ee26478576201578829e10ed9dc3bcabc3e222fa88cf  Shuzhai-1.5.2-macOS.dmg

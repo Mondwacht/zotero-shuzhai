@@ -1,6 +1,14 @@
 # 数据和隐私
 
-适用于 1.4.0 Beta 3。开发者为 Mondwacht。[English](#english)
+## 桌面独立版 1.5.2
+
+书斋在本机读取你选择的文件和目录，使用文件名、部分正文与文件内容进行筛选和查重。不会上传文献或读取聊天数据库。模板、记住的纠正和保存位置保存在本机。关闭窗口前请按需保存本次结果。导出的清单可能含文件名与相对路径，分享模板前请检查个人关键词。若选择系统同步目录，副本可能由相应的同步服务上传。
+
+Desktop 1.5.2 processes selected files locally. Settings remain on this computer. Review exported names, paths and keywords before sharing. A sync service can upload copies placed in a synced folder.
+
+## Zotero 插件 1.4.0 Beta 3
+
+以下说明适用于插件。开发者为 Mondwacht。[English](#english)
 
 ## 哪些数据会被读取
 
