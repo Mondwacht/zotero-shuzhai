@@ -1,0 +1,47 @@
+const {chromium}=require("playwright"),assert=require("node:assert/strict"),path=require("node:path");
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME||"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",headless:true,args:["--disable-background-networking","--no-first-run"]});
+ try{
+  const p=await browser.newPage({viewport:{width:1100,height:800}});
+  p.setDefaultTimeout(4000);const errors=[];p.on("pageerror",e=>errors.push(String(e)));
+  await p.goto(require("node:url").pathToFileURL(path.resolve(__dirname,"../demo.html")).href);
+  const click=x=>p.click(x),row=s=>p.locator("#list tr").filter({hasText:s}),detail=async s=>row(s).locator(".verdict").click();
+  const count=()=>p.locator("#list tr").count();
+  const filter=x=>click('[data-filter="'+x+'"]');
+  const stage=s=>row(s).locator(".verdict").getAttribute("data-kind");
+  await click("#settings");await click('[data-template="art"]');await click("#apply");
+  console.log(await p.innerText("#bucketBar"));
+  assert.equal(await stage("发票制度研究"),"需要确认");
+  assert.equal(await stage("报销单"),"疑似非学术");
+  assert.equal(await stage("生成艺术与机器绘画"),"文献候选");
+  assert.equal(await stage("未发表初稿"),"需要确认");
+  assert.equal(await count(),15);
+  if(process.env.SHOT)await p.screenshot({path:'docs/screenshots/inbox.png'});
+  await detail("发票制度研究");
+  assert.match(await p.innerText("#pos"),/摘要/);assert.match(await p.innerText("#neg"),/发票/);
+  if(process.env.SHOT)await p.screenshot({path:'docs/screenshots/reasons.png'});
+  await click("#remember");await click('#decisionButtons [data-kind="文献候选"]');
+  await p.reload();assert.equal(await stage("发票制度研究"),"文献候选");
+  await detail("发票制度研究");await click("#restoreVerdict");
+  assert.equal(await stage("发票制度研究"),"需要确认");
+  await click("#all");const checked=await p.locator("#list tr.chosen .verdict").allTextContents();
+  assert(checked.length>0&&checked.every(t=>t==="文献候选"));
+  await filter("需要确认");assert(await p.isDisabled("#all"));
+  await filter("疑似非学术");assert(await p.isDisabled("#all"));await click("#clear");
+  await row("报销单").locator("input").click();
+  let warning="";p.once('dialog',d=>{warning=d.message();d.dismiss()});await click('#save');
+  assert.match(warning,/私人信息/);assert.match(warning,/报销单/);
+  await filter("");await click("#reviewRules");
+  await p.fill("#allowTerms","发票制度研究");await p.fill("#sample","电子发票制度研究.pdf");
+  assert.match(await p.innerText("#match"),/保留词/);
+  await click("#apply");assert.equal(await stage("发票制度研究"),"文献候选");
+  await p.reload();assert.equal(await stage("发票制度研究"),"文献候选");
+  await click("#reviewRules");await p.fill("#allowTerms","");await click("#apply");
+  assert.equal(await stage("发票制度研究"),"需要确认");
+  await p.setViewportSize({width:740,height:515});await detail("报销单");
+  await click('#decisionButtons [data-kind="需要确认"]');
+  assert.equal(await stage('报销单'),'需要确认');
+  assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth));
+  assert.deepEqual(errors,[]);console.log('PASS: evidence, memory, restore, three filters, allow list, bulk selection, private warning, compact');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,54 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path');
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--disable-background-networking','--no-first-run']});
+ try{
+  const p=await b.newPage({viewport:{width:1040,height:770}});
+  p.setDefaultTimeout(3000);
+  const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+  await p.goto(require('node:url').pathToFileURL(path.resolve(__dirname,"../demo.html")).href);
+  const click=s=>p.click(s),text=s=>p.innerText(s),choose=id=>click('[data-template="'+id+'"]'),topic=id=>click('[data-id="'+id+'"]');
+  await click('#settings');assert.equal(await p.locator('[data-template]').count(),5);
+  assert.doesNotMatch(await text('body'),/博论相关|自动/);
+  const snapshot=JSON.stringify({current:"previous",profiles:{previous:{template:"previous",name:"old directory"}}});
+  const oldKey='mondwacht.shuzhai.demo.extensions.mondwacht.shuzhai.templatesV4';
+  await p.evaluate(([k,v])=>{localStorage.setItem(k,v);localStorage.setItem(k.replace("templatesV4","previousV4"),v)},[oldKey,snapshot]);
+  await p.reload();
+  await click('#settings');assert.equal(await p.locator('[data-template]').count(),5);
+  assert.equal(await p.locator('[data-template="previous"]').count(),0);
+  assert(await p.isDisabled('#restore'));
+  if(process.env.SHOT)await p.screenshot({path:process.env.SHOT});
+  await choose('general');await topic('general-1');
+  await p.fill('#sample','艺术与哲学');assert.match(await text('#match'),/艺术与美学/);
+  await click('#rank2');assert.match(await text('#match'),/哲学与宗教/);
+  await click('#apply');
+  assert.doesNotMatch(await text('#list'),/博论相关|自动/);
+  await click('#settings');await click('#templateTab');await choose('art');
+  await topic('art-0');await click('#rank1');await topic('art-1');
+  assert.match(await text('#priority'),/优先/);
+  await click('#rank0');assert.match(await text('#priority'),/普通/);
+  await click('#rankInherit');await p.fill('#sample','美学与电影');
+  assert.match(await text('#match'),/艺术理论 › 美学/);
+  if(process.env.SHOT)await p.screenshot({path:"docs/screenshots/priority.png"});
+  await click('#apply');
+  await click('#subject');await click('#options [value="art-0"]');
+  assert.equal(await p.locator('#list tr').count(),3);
+  await click('#nested');assert.equal(await p.locator('#list tr').count(),0);
+  await click('#nested');
+  await click('#list tr:first-child button.pick');await click('#options [value="art-0"]');
+  assert.equal(await p.locator('#list button.manual').count(),1);
+  await click('#list tr:first-child button.pick');assert.match(await text('#options'),/恢复推荐/);await click('#options [value=""]');
+  assert.equal(await p.locator('#list button.manual').count(),0);
+  await click('#all');await click('#save');assert.match(await text('#status'),/共 2 份/);
+  await p.reload();await click("#settings");assert.equal(await text('#activeName'),'艺术学与美学');
+  await click('#templateTab');await choose('general');await topic('general-1');
+  assert.equal(await p.getAttribute('#rank2','aria-pressed'),'true');
+  await click('#cancelSettings');await click('#settings');assert.equal(await text('#activeName'),'艺术学与美学');
+  await p.setViewportSize({width:740,height:510});
+  await click('#templateTab');await choose('blank');
+  await p.fill('#newName','研究计划');await click('#createTopic');await p.fill('#terms','数字媒介');await click('#rank2');await click('#apply');
+  await p.reload();await click("#settings");assert.equal(await text('#editing'),'研究计划');assert.equal(await p.getAttribute('#rank2','aria-pressed'),'true');
+  assert.equal(await p.evaluate(k=>localStorage.getItem(k),oldKey),snapshot);
+  assert.deepEqual(errors,[]);
+  console.log('PASS: five templates, inheritance, priority, manual override, reset, filter, save, cancel, switch, blank and compact');
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<title>书斋 · 离线体验 | Mondwacht</title>
+<style>
+:root { color-scheme:light; --ink:#1e3633; --green:#155e50; --muted:#5c706b; --line:#dae2db; --paper:#f6f7f2 }
+* { box-sizing:border-box }
+body { margin:0; height:100vh; background:var(--paper); color:var(--ink); font:14px/1.55 -apple-system,"PingFang SC",sans-serif; display:flex; flex-direction:column; min-width:660px }
+header,footer,section { padding:16px 24px }
+header { padding-top:21px }
+h1 { margin:0; font:600 25px/1.4 "Songti SC",serif; letter-spacing:1px }
+small,.muted { color:var(--muted); font-size:12px }
+.row { display:flex; align-items:center; gap:10px }
+.spread { justify-content:space-between }
+.grow { flex:1; min-width:0 }
+button,input[type=search],textarea { font:inherit; border:1px solid #cbd6cf; color:var(--ink); background:white; border-radius:7px; padding:6px 11px; min-width:0 }
+button { font-weight:500; cursor:pointer }
+button:hover { background:#e9efeb }
+button.primary { color:white; background:var(--green); border-color:var(--green); padding:7px 16px }
+button.primary:hover { background:#10483c }
+button:disabled { opacity:.45; cursor:default }
+input[type=checkbox] { width:16px; height:16px; vertical-align:middle; accent-color:var(--green); margin:0 4px 0 0 }
+label { cursor:pointer }
+#config { border-top:1px solid var(--line); background:#eef2eb; padding-block:12px }
+textarea { width:100%; margin:6px 0; resize:vertical; font-size:13px }
+nav { padding:0 24px 12px }
+#bar { background:#e9efe9; padding:9px 24px; font-size:13px }
+#summary { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+main { margin:0; background:white; overflow:auto; flex:1; min-height:115px; border-block:1px solid var(--line) }
+#empty { padding:48px 20px; text-align:center; color:var(--muted) }
+#empty strong { font:600 20px/2.3 "Songti SC",serif; color:var(--ink) }
+table { width:100%; border-collapse:collapse; table-layout:fixed; font-size:13px }
+td,th { text-align:left; padding:9px 6px; border-bottom:1px solid #edf0ed; overflow-wrap:anywhere }
+th { position:sticky; top:0; background:#f9fbf8; z-index:1; color:var(--muted); font-size:12px; font-weight:500 }
+td:first-child,th:first-child { padding-left:24px; width:54px }
+th:nth-child(3) { width:186px }
+th:last-child { width:120px }
+tr:hover { background:#f6faf8 }
+tr.chosen { background:#edf6f0 }
+td button { background:none; padding:0; border:0; color:inherit; text-align:left; overflow-wrap:anywhere; line-height:1.45 }
+td button:hover { text-decoration:underline; background:transparent }
+td small { display:block; margin-top:2px; font-size:11px }
+[hidden] { display:none !important }
+.pick { display:flex; align-items:center; justify-content:space-between; gap:7px; white-space:nowrap; line-height:1.5; min-height:34px; font-size:14px }
+.pick::after { content:""; width:6px; height:6px; flex:none; transform:rotate(45deg); border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; margin:0 2px 3px }
+nav .pick { flex:none }
+nav .pick.filtered { background:#e1f1ea; border-color:#80ad9d; color:var(--green) }
+td button.pick { width:100%; padding:5px 8px; font-size:13px; border:1px solid var(--line); border-radius:6px; background:white; white-space:normal; overflow-wrap:anywhere }
+td button.pick:hover { background:#eef6f0; text-decoration:none; border-color:#80ad9d }
+button:focus-visible { outline:2px solid #187760; outline-offset:2px }
+#shade { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(12,32,30,.37) }
+#picker { box-sizing:border-box; width:min(485px,100%); display:flex; flex-direction:column; max-height:100%; background:#fafbf7; border:1px solid #cad9d0; border-radius:15px; box-shadow:0 14px 44px #182f2e38; padding:17px 18px }
+#picker h2 { margin:0; font-size:17px; line-height:1.5 }
+#context { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:4px 0 }
+#options { margin-top:10px; padding:4px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; overflow:auto; min-height:0 }
+#options button { text-align:left; padding:9px 12px; line-height:1.5; overflow-wrap:anywhere }
+#options button[aria-pressed="true"] { border-color:var(--green); background:#ddefe6; color:#164c40; font-weight:600 }
+#options button[aria-pressed="true"]::after { content:"✓"; float:right }
+#options button:hover { background:#cfe6db }
+#cancelPick { font-size:13px; padding:4px 12px }
+@media (max-width:745px) { header,nav,footer,#bar { padding-inline:14px } nav { flex-wrap:wrap } nav .grow { min-width:125px } }
+.focus { color:#945118; font-weight:600 }
+.ok { color:var(--green) }
+#status { font-size:13px; max-height:64px; overflow:auto; overflow-wrap:anywhere; margin-bottom:9px }
+footer { padding-block:12px 17px }
+#chosen { font-weight:600 }
+#config { position:fixed; inset:0; z-index:150; background:#162c2870; display:flex; align-items:center; justify-content:center; padding:15px }
+#card { width:min(850px,100%); height:min(665px,100%); display:flex; flex-direction:column; gap:14px; background:var(--paper); padding:18px; border-radius:14px; box-shadow:0 12px 44px #18383233 }
+#card .primary { white-space:nowrap }
+#rulesPane { flex:1; min-height:0; display:grid; grid-template-columns:182px minmax(0,1fr); gap:18px }
+#sidebar { display:flex; flex-direction:column; min-height:0; gap:6px }
+#topics { overflow:auto; padding-right:3px }
+#topics button { text-align:left; display:block; width:100%; margin:2px 0; padding:7px 10px; border-color:transparent; background:transparent; overflow-wrap:anywhere }
+#topics button:hover { background:white }
+#card button[aria-pressed="true"] { color:#114c3f; border-color:#90baab; background:#ddefe6; font-weight:600 }
+#formatsPane,#editor { padding:16px 20px; overflow:auto; background:white; border:1px solid var(--line); border-radius:10px; min-height:0; flex:1 }
+#editor strong,#formatsPane strong { font-size:18px; overflow-wrap:anywhere }
+#config p { font-size:13px; color:var(--muted); margin:7px 0 12px }
+#config label { font-weight:500; cursor:text }
+#config textarea, #config input[type=text] { -moz-user-select:text; user-select:text; -moz-window-dragging:no-drag; pointer-events:auto; cursor:text; line-height:1.65; background:#fdfefc; border:1px solid #a9beb5; border-radius:6px; font:inherit; min-width:0; padding:8px 11px; color:var(--ink) }
+#config textarea { display:block; width:100%; line-height:1.65; height:140px; resize:vertical; margin:5px 0 }
+#config input:focus,#config textarea:focus { outline:2px solid var(--green); outline-offset:1px }
+#quick,#createPane { margin:10px 0 5px }
+.trial { margin-top:14px; padding-top:10px; border-top:1px solid var(--line) }
+#sample { display:block; margin:5px 0; width:100% }
+#match { color:var(--green); font-size:13px; overflow-wrap:anywhere }
+#extensions fieldset { margin:8px 0; padding:8px 12px; border:1px solid var(--line); border-radius:8px }
+#extensions label { display:inline-block; cursor:pointer; min-width:94px; padding:5px 4px }
+#extensions legend { color:var(--green); padding:0 4px }
+#settingsMsg.error { color:#a33d1c; font-size:13px }
+#card button { flex-shrink:0 }
+@media(max-height:570px) { #card { padding:12px; gap:8px } #config textarea { height:92px } }
+
+#card{width:min(944px,100%);height:min(738px,100%);padding:18px 20px}
+#rulesPane{grid-template-columns: minmax(188px,29%) minmax(0,1fr)}
+#editor{padding:15px 19px}
+#editor strong{display:block;margin-top:2px}
+#commands {flex-wrap:wrap;gap:6px;margin:9px 0}
+#commands button,#reset,#cancelAction,#restore {padding:4px 10px;font-size:13px}
+#newTopic,#newChild{color:#185445;background:#e5f0e9;border-color:#adc9b9}
+#topics button span{font-weight:400;color:#7b958a}
+#topics button small{color:#965126}
+#level{font-weight:600;color:#87603b}
+#config textarea{height:106px}
+#config button:disabled{opacity:.48}
+#priority{min-height:20px}
+#createPane {background:#f1f5ef;border-radius:10px;padding:10px 12px}
+#nameField{margin-top:8px}
+#destinations{display:grid;gap:5px;max-height:158px;overflow:auto;margin-top:7px}
+#destinations button{text-align:left;white-space:normal;overflow-wrap:anywhere}
+#promptName{overflow-wrap:anywhere}
+#nestLabel{font-size:13px;color:var(--muted);white-space:nowrap}
+nav{flex-wrap:wrap}nav .grow{min-width:140px}
+nav #subject{max-width:min(42vw,450px);overflow-wrap:anywhere;white-space:normal;text-align:left}
+th:nth-child(3){width:210px}
+#picker{width:min(650px,100%)}
+#options button{overflow-wrap:anywhere;white-space:normal}
+#options.paths{grid-template-columns:1fr;gap:4px}
+#options.paths button{padding:7px 12px}
+#options.paths button[aria-pressed="true"]::after{float:none;margin-left:10px}
+td .extra{font-size:12px;color:#376b5e;margin-top:5px;width:100%;display:block}
+td .drop{color:#8f4c25}
+#config input[type=text]{width:100%}
+#editor .trial{margin-top:8px}
+#editor #match{padding-bottom:4px}
+@media(max-height:620px){#config textarea{height:80px} #card{padding:12px}}
+
+#templatePane{min-height:0;overflow:auto;flex:1;padding:10px 14px 0}
+#templatePane h2{font:600 25px/1.4 "Songti SC",serif;margin:0}
+#templateList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:4px}
+#templateList button{padding:17px 18px;border-radius:11px;text-align:left;white-space:normal}
+#templateList button:hover{border-color:#65a08c;background:#eef6f0}
+#templateList strong{display:block;font-size:17px;line-height:1.55}
+#templateList small{display:block;font-weight:400;font-size:13px;margin:4px 0}
+#templateList span{display:block;color:#28594e;font-weight:400;font-size:13px;margin-top:12px}
+#templateList em{float:right;font-size:12px;font-style:normal;color:#496b60}
+#templateList strong:after{content:"　›";color:#357663}
+#activeName{color:#28594e;font-size:14px;padding:2px 5px}
+#ranks{flex-wrap:wrap;gap:6px;margin-top:14px}
+#ranks b{margin-right:6px;font-size:13px}
+#ranks button{font-size:13px;padding:4px 11px}
+#topics .star{float:right;color:#995701;font-size:12px;font-weight:600}
+#config #priority{margin:7px 0 9px}
+#config textarea{height:95px}
+#topics button{overflow:auto}
+td .pick.manual{background:#ebf5f0;color:#125448;border-color:#9cc6b7}
+td .manual::before{content:"✎";font-size:15px}
+#config #card{gap:12px}
+@media(max-width:760px){#templateList{grid-template-columns:1fr}#templateList button{padding:12px 14px}#templateList span{margin-top:5px}}
+#sharePane,#sendPane,#receivePane,#review {flex:1; min-height:0;display:flex; flex-direction:column; gap:10px}
+#sharePane{overflow:auto}
+#sendPane,#receivePane{padding:15px 18px; background:white; border:1px solid var(--line); border-radius:12px}
+#shareControls{padding:4px 0 0}
+#shareControls small{text-align:right}
+#sharePane p{margin:0}
+#sharePane label{cursor:pointer}
+#sharePane button{white-space:normal}
+#sharePane #incoming,#sharePane #manualCopy{height:58px;margin:0;resize:none;font-size:13px}
+#sharePane #manualCopy{min-height:55px}
+#review{padding-top:10px;border-top:1px solid var(--line)}
+#review[hidden]+#guide{display:block}
+#guide{display:none; margin:auto;text-align:center;color:var(--muted);line-height:2}
+#guide h2{font:600 23px "Songti SC",serif;color:var(--ink)}
+#exchangeNote{font-size:13px}
+#exchangeNote.bad,.difference{color:#99521f}
+.shareList{flex:1;min-height:96px;overflow:auto;background:#fbfcf9;border:1px solid var(--line);border-radius:9px}
+.shareList>div,.shareList>label{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border-bottom:1px solid #e6ece7;overflow-wrap:anywhere}
+.shareList>label:hover{background:#edf6f0}
+#exportList input{flex:none;margin:3px 0}
+.shareList b{font-size:14px;font-weight:550}
+.shareList small{display:block;font-weight:400;line-height:1.7}
+.shareList span{color:var(--muted);font-size:12px}
+#reviewList span{flex:none;min-width:62px;text-align:center;background:#e8eeeb;border-radius:5px;padding:2px}
+#reviewList .added,#reviewList .extended{background:#dff0e7;color:#175742}
+#reviewList .conflict{background:#f9ecd9;color:#874112}
+#stats{font-size:13px;color:var(--green);overflow-wrap:anywhere}
+#mergeMode{max-width:60%;overflow-wrap:anywhere}
+#activeName,#templateList strong,#currentTemplate{overflow-wrap:anywhere}
+#shareTab{color:#155c51;font-weight:600}
+#card #sharePane #exportName,#card #sharePane #newLabel{width:auto}
+@media(max-height:620px){#sendPane,#receivePane{min-height:410px}#sharePane{overflow:auto}}
+#bucketBar{display:flex;align-items:center;gap:4px;padding:0 24px 12px;flex-wrap:wrap}
+#bucketBar button{background:transparent;border:1px solid transparent;padding:6px 10px;color:var(--muted);font-weight:500;font-size:13px}
+#bucketBar button[aria-pressed="true"]{background:white;border-color:#b4cec3;color:var(--green);font-weight:600}
+#bucketBar button:hover{background:#ebf1eb}
+#bucketBar button span{font-variant-numeric:tabular-nums;margin-left:7px}
+#bucketBar button#reviewRules{margin-left:auto;color:var(--green);text-decoration:underline;text-underline-offset:4px}
+[data-kind="文献候选"]{--tone:#175b4b;--tint:#e4f3eb}
+[data-kind="需要确认"]{--tone:#85501a;--tint:#faf0dc}
+[data-kind="疑似非学术"]{--tone:#77454c;--tint:#f8ebeb}
+#bucketBar [data-kind]::before{content:"";display:inline-block;width:7px;height:7px;background:var(--tone);border-radius:50%;margin:0 7px 1px 0}
+#explain{position:fixed;inset:0;z-index:200;background:#162c2870;display:flex;align-items:center;justify-content:center;padding:18px}
+#reasonCard{width:min(565px,100%);max-height:100%;overflow:auto;background:#fffefa;border-radius:14px;box-shadow:0 14px 44px #182f2e38;padding:20px 24px}
+#reasonCard h2{font-size:19px;margin:0}
+#reasonCard p,#memoryHint{display:block;margin:6px 0;color:var(--muted);font-size:12px}
+#reasonCard dl{display:grid;grid-template-columns:90px 1fr;gap:8px;border-block:1px solid var(--line);padding:15px 0;font-size:13px}
+#reasonCard dt{font-weight:600}#reasonCard dd{margin:0;overflow-wrap:anywhere}
+#reasonName{display:block;margin:12px 0;overflow-wrap:anywhere}
+#reasonSummary{color:var(--tone);background:var(--tint);font-weight:600;padding:10px 13px;border-radius:7px}
+#baseVerdict{font-size:12px;margin-top:8px}
+#decisionButtons{margin:14px 0 8px}
+#decisionButtons button{flex:1}
+#decisionButtons [aria-pressed="true"]{background:var(--tint);color:var(--tone);border-color:var(--tone)}
+#restoreVerdict{color:var(--muted);font-size:12px;border:none;background:none;padding-left:0;text-decoration:underline}
+#reasonCard,#reasonSummary,#baseVerdict{overflow-wrap:anywhere}
+th:nth-child(3){width:200px}th:nth-child(4){width:188px}th:last-child{width:102px}
+td .verdict{color:var(--tone);background:var(--tint);border:1px solid transparent;font-weight:550;border-radius:6px;padding:4px 8px;font-size:12px}
+td .verdict:hover{border-color:var(--tone);text-decoration:none}
+td .verdict:after{content:"　›"}
+td .basis{font-size:12px;line-height:1.5;display:block;margin:5px 5px 0 0;color:#52645e}
+td .basis:hover{color:#155e50}
+#config #allowTerms{height:72px}
+#stopScan{font-size:12px}
+#summary{min-width:0}#chosen{white-space:nowrap}
+#config #editor.screenEditor #terms{height:115px}
+@media(max-width:860px){th:nth-child(3){width:140px}th:nth-child(4){width:132px}th:last-child{width:82px}#bucketBar{padding-inline:10px}#bucketBar button{padding-inline:6px}#bucketBar #reviewRules{font-size:12px}}
+
+#scanScope{margin:0 24px 12px;padding:8px 14px 9px;border:1px solid #d6e1d9;border-radius:10px;background:#fff;flex:none}
+#scopeHead{min-height:27px;gap:12px}
+#scopeHead strong{font-size:14px}
+#scopeHead button{padding:3px 9px;font-size:12px;white-space:nowrap;border-color:#d6e1d9;color:var(--green)}
+#scopeCount{color:var(--green);font-size:13px;font-weight:550;white-space:nowrap}
+#scopeTip{margin-left:auto;white-space:nowrap}
+#scopeTip.pending{color:#924309;font-weight:600}
+#shortScope{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;font-size:12px;color:var(--muted)}
+#formatOptions{border-top:1px solid #e3eae4;margin-top:6px;padding-top:5px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;row-gap:1px;max-height:min(31vh,260px);overflow:auto}
+.formatLine{display:flex;align-items:baseline;min-width:0;gap:8px;padding-block:1px}
+.formatLine:nth-child(2),.formatLine:nth-child(4){grid-column:1/-1}
+.formatLine:nth-child(1){grid-row:1;grid-column:1}
+.formatLine:nth-child(3){grid-row:1;grid-column:2}
+.formatLine:nth-child(5){grid-row:4;grid-column:1/-1}
+.formatLine label{display:inline-flex;align-items:center;font-size:12px;line-height:22px;white-space:nowrap;gap:5px;cursor:pointer}
+.formatLine label:hover{text-decoration:underline;color:var(--green)}
+.formatLine label.groupHeading{width:110px;flex:none;font-weight:550;color:#49625c}
+.formatLine input[type=checkbox]{margin:0;width:15px;height:15px}
+.formatChoices{display:flex;align-items:center;flex-wrap:wrap;column-gap:12px}
+.formatChoices label{min-width:67px}
+.formatChoices label:has(:checked){color:var(--green);font-weight:600}
+@media(max-width:900px){
+#scanScope{margin-inline:14px}
+#scopeHead{gap:7px;flex-wrap:wrap}
+.formatChoices{column-gap:8px}
+.formatChoices label{min-width:56px}
+.formatLine label.groupHeading{width:98px}
+#formatOptions{column-gap:5px}
+}
+@media(max-height:640px){
+#formatOptions{max-height:94px}
+header,footer{padding-block:8px}
+#scanScope{margin-bottom:7px}
+nav,#bucketBar{padding-bottom:7px}
+main{min-height:70px}
+}
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1"/></head>
+<body>
+<header class="row spread">
+ <div><h1>文献收件箱</h1><small>书斋 · 示例书目　/　Mondwacht</small> <small id="currentTemplate"></small></div>
+ <div class="row">
+  <button id="settings">目录与关键词</button><button id="folder">选择文件夹…</button>
+  <button class="primary" id="scan">扫描微信文件</button>
+ </div>
+</header>
+<div id="scanScope" role="group" aria-label="扫描格式">
+ <div id="scopeHead" class="row">
+  <strong>扫描格式</strong><span id="scopeCount" aria-live="polite"></span>
+  <span id="shortScope" hidden="hidden"></span>
+  <small id="scopeTip" role="status"></small>
+  <div id="scopeTools" class="row"><button id="scopeAll">全选格式</button><button id="scopeDefault">仅 PDF 和 EPUB</button></div>
+  <button id="formatToggle" aria-controls="formatOptions" aria-expanded="true">收起</button>
+ </div>
+ <div id="formatOptions"></div>
+</div>
+<section id="config" hidden="hidden" role="dialog" aria-modal="true" aria-label="书斋设置">
+ <div id="card">
+  <div class="row spread">
+   <div class="row"><button id="templateTab">分类模板</button><button id="rulesTab">多级目录</button><button id="formatsTab">扫描格式</button><button id="shareTab">模板分享</button></div>
+   <button id="cancelSettings">取消</button>
+  </div>
+  <div id="sharePane" hidden="hidden">
+   <div id="shareControls" class="row">
+    <button id="receiveTab">导入模板</button><button id="sendTab">导出与分享</button>
+    <small class="grow">只处理分类规则，不发送文献、路径或账号。</small>
+   </div>
+   <div id="sendPane" hidden="hidden">
+    <div class="row"><label for="exportName">分享名称</label><input id="exportName" class="grow" type="text" maxlength="48"/>
+      <button id="allTopics">全选</button><button id="noneTopics">清空选择</button></div>
+    <p>取消勾选可排除私人课题。停用分支默认不选，非文献排除词和扫描设置不随模板分享。</p>
+    <div id="exportList" class="shareList"></div>
+    <textarea id="manualCopy" readonly="readonly" hidden="hidden" aria-label="模板文本"></textarea>
+    <div class="row"><b id="outCount" class="grow"></b><button id="copyJson">复制模板文本</button><button id="saveJson" class="primary">导出 JSON 文件</button></div>
+   </div>
+   <div id="receivePane">
+    <div class="row"><button id="openJson" class="primary">打开 JSON 文件</button><button id="sampleJson">试用艺术学示例</button>
+     <small class="grow">也可粘贴完整模板文本，最多 256 KB。</small></div>
+    <div class="row"><textarea id="incoming" class="grow" rows="2" spellcheck="false" placeholder="在这里粘贴模板文本" aria-label="模板文本"></textarea><button id="parseText">预览文本</button></div>
+    <div id="review" hidden="hidden">
+     <div class="row"><button id="newMode">另存为新模板</button><button id="mergeMode">合并到当前模板</button></div>
+     <div id="labelLine" class="row"><label for="newLabel">本机名称</label><input type="text" id="newLabel" class="grow" maxlength="48"/></div>
+     <div id="extraRules"><label><input id="extend" type="checkbox"/>同路径时补充缺少的关键词</label><small>　保留本地的优先级和启用状态</small></div>
+     <b id="stats"></b>
+     <div class="shareList" id="reviewList"></div>
+     <div class="row spread"><small>不改已有文献与 Zotero 目录。</small><button id="acceptTemplate" class="primary">加入草稿</button></div>
+    </div>
+    <div id="guide"><h2>收到一份模板？</h2>打开同学发来的文件或粘贴模板文本，先检查目录和关键词。<br/>另存可保留两套模板，合并只在选定的模板中添加规则。</div>
+   </div>
+   <div class="row spread"><small id="exchangeNote" role="status"></small><button id="backToEditor">返回设置</button></div>
+  </div>
+  <div id="templatePane" hidden="hidden">
+   <h2>选择你的分类模板</h2>
+   <p>选择模板调整目录与优先级，或点击「模板分享」导入同学发来的规则。</p>
+   <div id="templateList"></div>
+  </div>
+  <div id="rulesPane">
+   <div id="sidebar"><b id="activeName"></b><button id="newTopic">＋ 新建一级主题</button><div id="topics"></div></div>
+   <div id="editor">
+    <small id="level"></small><strong id="editing"></strong>
+    <div id="commands" class="row">
+     <button id="newChild">＋ 子主题</button><button id="rename">改名</button><button id="move">移动</button><button id="toggle">停用</button>
+    </div>
+    <div id="createPane" hidden="hidden">
+      <div class="row spread"><b id="promptName"></b><button id="cancelAction">取消操作</button></div>
+      <div id="nameField" class="row"><input type="text" class="grow" id="newName" placeholder="输入主题名称，如 艺术生产" maxlength="32"/><button id="createTopic" class="primary">创建</button></div>
+      <div id="destinations" hidden="hidden"></div>
+    </div>
+    <div class="row" id="ranks" role="group" aria-label="匹配优先级"><b>匹配优先级</b><button id="rankInherit">随上级</button><button id="rank0">普通</button><button id="rank1">优先</button><button id="rank2">最高</button></div>
+    <p id="priority"></p>
+    <div class="row spread"><label for="terms" id="termLabel">匹配关键词</label><button id="reset">恢复本组默认词</button></div>
+    <textarea spellcheck="false" id="terms" rows="6" placeholder="如 计算创意、生成式影像、computational creativity"></textarea>
+    <small>顿号、逗号、分号或换行分隔。可以留空，仅作为上级目录。</small>
+    <div class="row" id="quick"><input type="text" id="word" class="grow" placeholder="在这里追加关键词，按回车确认"/><button id="addWord">添加</button></div>
+    <small id="wordCount"></small>
+    <div id="allowPanel" hidden="hidden">
+      <label for="allowTerms">文件名保留词（白名单）</label>
+      <textarea id="allowTerms" spellcheck="false" placeholder="例如 发票制度研究、会议论文集"></textarea>
+      <small>保留词优先于排除词，只匹配文件名。两组词均随当前模板保存在本机，不会分享。</small>
+    </div>
+    <div class="trial"><label for="sample">试一下分类效果</label>
+    <input type="text" id="sample" placeholder="输入一个书名或论文题目"/>
+    <div id="match" role="status"></div></div>
+   </div>
+  </div>
+  <div id="formatsPane" hidden="hidden">
+   <strong>选择下次扫描要查找的文件</strong>
+   <p>微信和手动选择的文件夹使用同一组设置。勾选格式只改变扫描范围，入库仍需单独确认。</p>
+   <div id="extensions"></div>
+   <p>新增格式可按文件名分类、按内容查重，作为附件保存。阅读可能需要其他软件，联网识别只用于 PDF 和 EPUB。</p>
+   <small>RIS、BibTeX 等题录请用 Zotero「文件 → 导入」处理。</small>
+  </div>
+  <div id="normalFooter" class="row spread"><small class="grow" id="settingsMsg" role="status">保存后更新预览，保留手动指定的主题。已入库文献不变。</small>
+   <button id="restore">还原上一次</button><button id="apply" class="primary">保存设置</button></div>
+ </div>
+</section>
+<nav class="row">
+ <input id="query" class="grow" type="search" placeholder="查找文件名或月份，如 2026-10" aria-label="查找文件名或月份"/>
+ <button id="subject" class="pick" type="button">全部主题</button>
+ <label id="nestLabel"><input id="nested" type="checkbox" checked="checked"/>含下级</label>
+ <button id="format" class="pick" type="button" title="只筛选当前列表，不改变扫描范围">筛选格式</button>
+ <button id="state" class="pick" type="button">全部状态</button>
+</nav>
+<div id="bucketBar" role="group" aria-label="文献筛选"><button id="reviewRules">筛选规则</button></div>
+<div id="bar" class="row spread"><span id="summary">勾选上方格式后，扫描微信或选择文件夹。</span><button id="stopScan" hidden="hidden">取消扫描</button><span id="chosen">已选 0 份</span></div>
+<main>
+ <div id="empty"><strong>从微信或本地文件夹收集文献</strong><br/>扫描后可预览分类建议，选择要保存的文献。<br/>确认入库后，Zotero 会保存副本，原文件保留在原处。</div>
+ <table id="table" hidden="hidden">
+  <thead><tr><th><input id="all" type="checkbox" title="只全选当前可见、可入库的文献候选" aria-label="全选当前文献候选"/></th><th>文件名 · 修改日期 · 大小</th><th>筛选结果 · 查看依据</th><th>主题建议</th><th>状态</th></tr></thead>
+  <tbody id="list"></tbody>
+ </table>
+</main>
+<footer>
+ <div id="status" role="status">全选仅勾选文献候选，点击筛选结果可核对和纠正。仅模拟归档。</div>
+ <div class="row spread">
+  <div class="grow"><label><input id="online" type="checkbox"/>请 Zotero 联网识别 PDF / EPUB 题录</label><br/><small>可能发送文档开头的文字。未发表稿请勿勾选。入库后沿用 Zotero 的同步设置。</small></div>
+  <button id="clear">清空选择</button><button class="primary" id="save" disabled="disabled">批量入库</button>
+ </div>
+</footer>
+<div id="shade" hidden="hidden">
+ <div id="picker" role="dialog" aria-modal="true" aria-labelledby="pickTitle" aria-describedby="context">
+  <div class="row spread"><h2 id="pickTitle"></h2><button type="button" id="cancelPick">取消</button></div>
+  <small id="context"></small>
+  <div id="options"></div>
+ </div>
+</div>
+<div id="explain" hidden="hidden">
+ <section id="reasonCard" role="dialog" aria-modal="true" aria-labelledby="reasonTitle">
+  <div class="row spread"><h2 id="reasonTitle">判断依据</h2><button id="dismiss">关闭</button></div>
+  <b id="reasonName"></b>
+  <div id="reasonSummary"></div>
+  <div id="baseVerdict"></div>
+  <dl><dt>学术线索</dt><dd id="pos"></dd><dt>排除与风险</dt><dd id="neg"></dd><dt>检查范围</dt><dd id="scope"></dd><dt>学科分类</dt><dd id="subjectInfo"></dd></dl>
+  <b>调整判断</b>
+  <p>点击下方选项立即应用。调整判断不会删除文件或修改已入库条目。</p>
+  <label><input type="checkbox" id="remember"/> 下次遇到相同文件时记住我的选择</label>
+  <small id="memoryHint"></small>
+  <div class="row" id="decisionButtons"></div>
+  <button id="restoreVerdict">清除纠正，恢复规则判断</button>
+ </section>
+</div>
+<script>
+(()=>{
+
+const prefs=new Map(),scope="mondwacht.shuzhai.demo.";
+const Services={prefs:{
+ getStringPref(k,f){try{return localStorage.getItem(scope+k)??prefs.get(k)??f}catch{return prefs.get(k)??f}},
+ setStringPref(k,v){prefs.set(k,v);try{localStorage.setItem(scope+k,v)}catch{
+  document.querySelector("header small").textContent="临时体验 · 关闭后设置可能丢失";
+ }}
+}};
+const sizeText=()=>"示例文件";
+function templateTransport(win){
+  return {
+    async read(){
+      const input=win.document.createElement("input");input.type="file";input.accept=".json,application/json";
+      const file=await new Promise(resolve=>{
+        input.onchange=()=>resolve(input.files[0]);input.oncancel=()=>resolve(null);
+        input.click();
+      });
+      if(!file)return null;
+      if(file.size>MAX_BYTES)throw Error("请选择不超过 256 KB 的 JSON 文件");
+      return new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+    },
+    async save(text,name){
+      const a=win.document.createElement("a");
+      const url=URL.createObjectURL(new Blob([text],{type:"application/json;charset=utf-8"}));
+      a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+      return true;
+    },
+    async copy(text){await win.navigator.clipboard.writeText(text)}
+  };
+}
+
+const exampleJSON="{\n  \"kind\": \"shuzhai-template\",\n  \"version\": 1,\n  \"name\": \"艺术学读书会\",\n  \"topics\": [\n    {\"id\":\"t1\",\"parent\":null,\"name\":\"数字艺术\",\"keywords\":[\"数字艺术\",\"新媒体艺术\"],\"priority\":1,\"enabled\":true},\n    {\"id\":\"t2\",\"parent\":\"t1\",\"name\":\"生成艺术\",\"keywords\":[\"生成艺术\",\"生成式影像\",\"计算创意\",\"生成式绘画\"],\"priority\":null,\"enabled\":true},\n    {\"id\":\"t3\",\"parent\":\"t2\",\"name\":\"机器绘画\",\"keywords\":[\"机器绘画\",\"计算绘画\"],\"priority\":2,\"enabled\":true},\n    {\"id\":\"t4\",\"parent\":\"t1\",\"name\":\"交互叙事\",\"keywords\":[\"交互叙事\",\"互动叙事\",\"非线性叙事\"],\"priority\":null,\"enabled\":true},\n    {\"id\":\"t5\",\"parent\":null,\"name\":\"视觉文化\",\"keywords\":[\"视觉文化\",\"图像\",\"观看\",\"视觉研究\"],\"priority\":null,\"enabled\":true},\n    {\"id\":\"t6\",\"parent\":\"t5\",\"name\":\"影像档案\",\"keywords\":[\"影像档案\",\"影像记忆\",\"档案影像\"],\"priority\":null,\"enabled\":true}\n  ]\n}\n";
+const subjects = [
+  ["艺术与美学","美学 艺术 藝術 绘画 雕塑 美术 戏剧 戏曲 音乐 摄影 影像 电影 影视 建筑 设计史 视觉 舞蹈 书法 文艺学 审美 塞尚 达·芬奇 绘图 戏剧理论 theatre drawing aesthetic aesthetics art arts cinema film"],
+  ["哲学与宗教","哲学 哲學 伦理 形而上学 宗教 佛教 道教 神学 现象学 认识论 存在论 本体论 思想史 黑格尔 康德 马克思 尼采 福柯 海德格尔 德勒兹 奥古斯丁 辩证法 德里达 阿多尔诺 列维纳斯 齐泽克 韩炳哲 阿甘本 本雅明 朗西埃 自由意志 世俗信仰 现象学家 虚拟世界 查默斯 哲思 启蒙主义 realism metaphysics philosophy religion theology ethics"],
+  ["文学与语言","文学 文學 小说 詩歌 诗歌 散文 诗学 文论 叙事 语言 语文 翻译 修辞 语义 文体学 卡尔维诺 莎士比亚 克里斯蒂娃 罗兰·巴特 詹姆逊 史蒂文斯 stevens literature literary poetry novel linguistics"],
+  ["历史与考古","历史 歷史 史学 史料 档案 考古 古代史 近代史 现代史 中国史 世界史 口述史 断代史 history historical archaeology"],
+  ["社会学与人类学","社会学 社會學 社会理论 社会研究 社会史 脆弱社会 城市空间 城市权利 田野 人类学 民族志 民俗 农村 城乡 阶层 性别 女性主义 家庭研究 劳动研究 sociology anthropology gender feminist"],
+  ["文化与传播","文化 媒介 传播 新媒体 媒体 媒体研究 平台社会 数据殖民 传媒 新闻 数字人文 符号学 出版研究 平台研究 短视频 media communication cultural culture"],
+  ["政治与法律","政治 法律 法学 国家治理 公共政策 公共管理 国际关系 宪法 著作权 版权 知识产权 politics political law copyright"],
+  ["经济与管理","经济 资本论 经济学 金融 产业研究 管理学 企业管理 市场营销 商业史 economics economy management"],
+  ["教育与心理","教育 教学 心理 精神分析 弗洛伊德 认知科学 大学史 pedagogy education psychology"],
+  ["研究方法与写作","研究方法 方法论 质性研究 定量研究 文献综述 学术写作 论文写作 论文选题 学术规范 统计方法 methodology methods"]
+];
+// Only these five template IDs may appear in the editor.
+const templates=[
+  {id:"general",label:"人文社科通用",summary:"跨学科阅读与日常资料整理",groups:subjects.map(([name,keys])=>[name,keys.split(" ").join("、")])},
+  {id:"art",label:"艺术学与美学",summary:"艺术理论、媒介与创作实践",groups:[
+    ["艺术理论","艺术史、艺术理论、艺术哲学、艺术学",[
+      ["美学","美学、审美、感性、aesthetics"],["艺术生产","艺术生产、艺术劳动、文化劳动、艺术创作"]]],
+    ["视觉文化","视觉文化、图像、观看、视觉研究",[
+      ["电影与摄影","电影、胶片、摄影、镜头、cinema、photography"],["绘画与雕塑","绘画、油画、雕塑、美术史、雕刻"]]],
+    ["数字艺术","数字艺术、数字美学、新媒体艺术、媒介艺术",[
+      ["生成艺术","生成艺术、人工智能、生成式影像、算法艺术、AI、AIGC、generative art"],
+      ["互动艺术","互动艺术、沉浸式、装置艺术、虚拟现实"]]],
+    ["表演艺术","表演、戏曲、戏剧、音乐、舞蹈、编舞、theatre"]
+  ]},
+  {id:"literature",label:"文学与语言学",summary:"从作家作品到语言研究",groups:[
+    ["中国文学","中国文学、中文文学",[
+      ["古代文学","古代文学、诗经、唐诗、宋词、明清小说、古典文学"],
+      ["现当代文学","现代文学、现当代文学、当代文学、鲁迅、张爱玲"]]],
+    ["外国与比较文学","外国文学、比较文学、世界文学、莎士比亚、卡夫卡、comparative literature"],
+    ["文学理论","文学理论、文论、文学批评、小说、诗学、literary theory",[
+      ["叙事学","叙事、叙述者、视角、narratology"],["文体学","文体、修辞、stylistics"]]],
+    ["语言学","语言学、语言研究、linguistics",[
+      ["语义与语用","语义、语用、话语分析、semantics"],["翻译研究","翻译、译介、译本、translation"]]]
+  ]},
+  {id:"philosophy",label:"哲学与思想史",summary:"思想传统、人物与理论问题",groups:[
+    ["中国哲学","中国哲学、经学、先秦、道家、儒学、庄子、论语"],
+    ["西方哲学","西方哲学、古希腊、柏拉图、亚里士多德",[
+      ["德国古典哲学","德国古典哲学、康德、黑格尔、Kant、Hegel"],
+      ["现象学","现象学、胡塞尔、海德格尔、phenomenology"]]],
+    ["思想史","思想史、观念史、概念史、思想研究",[
+      ["社会批判","马克思、资本论、法兰克福学派、批判理论、阿多尔诺"],
+      ["当代法国思想","福柯、德勒兹、德里达、法国哲学"]]],
+    ["哲学问题","哲学、philosophy",[
+      ["认识论","认识论、知识论、真理、epistemology"],["伦理学","伦理、道德、正义、ethics"]]]
+  ]},
+  {id:"blank",label:"自定义空白",summary:"自行创建目录，只保留非文献排除规则",groups:[]}
+];
+const templateById=id=>templates.find(t=>t.id===id);
+function templateNodes(id){
+  const nodes=[];
+  function add(groups,parent=null){
+    for(const [name,terms,children] of groups){
+      const key=id+"-"+nodes.length;
+      nodes.push({id:key,parent,name,terms,on:true});
+      if(children)add(children,key);
+    }
+  }
+  add(templateById(id).groups);
+  nodes.push({id:REJECT,name:nonlit,on:true,parent:null,terms:rejectTerms});
+  return nodes;
+}
+
+// Public interchange format, independent of Zotero's local data model.
+const MAX_BYTES=256*1024;
+function transferID(prefix){
+  return prefix+Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,"0")).join("");
+}
+const isImported=id=>/^shared-[0-9a-f]{32}$/.test(id);
+function profileName(id,store=profiles){
+  return templateById(id)?.label||store[id]?.label||"未选模板";
+}
+function transferText(value,max){
+  if(typeof value!=="string"||!value.trim()||value.length>max||/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(value))
+    throw Error("名称或关键词为空、过长或含不可见控制字符");
+  return value.trim();
+}
+function shareName(str){return transferText(str,48)}
+function checkFields(obj,fields){
+  if(!obj||typeof obj!=="object"||Array.isArray(obj)||Object.keys(obj).length!==fields.length||
+     !fields.every(f=>Object.hasOwn(obj,f)))throw Error("模板字段缺失或包含不支持的内容");
+}
+function parseTemplate(text){
+  if(typeof text!=="string"||text.length>MAX_BYTES||new TextEncoder().encode(text).length>MAX_BYTES)
+    throw Error("文件超过 256 KB，请分批分享");
+  let file;
+  try{file=JSON.parse(text.replace(/^\uFEFF/,""))}catch{throw Error("无法读取 JSON，请检查是否复制完整")}
+  checkFields(file,["kind","version","name","topics"]);
+  if(file.kind!=="shuzhai-template"||file.version!==1)throw Error("不是受支持的书斋模板版本");
+  file.name=shareName(file.name);
+  if(!Array.isArray(file.topics)||!file.topics.length||file.topics.length>300)
+    throw Error("请使用含 1–300 个主题的模板");
+  let terms=0;
+  const rows=file.topics.map(n=>{
+    checkFields(n,["id","parent","name","keywords","priority","enabled"]);
+    const valid=id=>typeof id==="string"&&/^t[1-9]\d{0,2}$/.test(id);
+    if(!valid(n.id)||(n.parent!==null&&!valid(n.parent))||typeof n.enabled!=="boolean"||
+      ![null,0,1,2].includes(n.priority)||!Array.isArray(n.keywords))throw Error("编号、上级、关键词或优先级无效");
+    n.name=cleanName(transferText(n.name,32));
+    terms+=n.keywords.length;
+    if(terms>5000)throw Error("关键词超过 5000 个，请分批分享");
+    n.keywords=n.keywords.map(k=>{
+      const word=transferText(k,160);
+      if(/[，,、;；]/.test(word))throw Error("单个关键词不能包含分隔符");
+      return word;
+    });
+    return {id:n.id,name:n.name,parent:n.parent,on:n.enabled,priority:n.priority,terms:n.keywords.join("、")};
+  });
+  // Reuse all hierarchy checks before making a plan. Never execute data from a file.
+  const temp=newProfile("blank");
+  temp.nodes.push(...rows);
+  const cfg=compile(temp);
+  return {name:file.name,rows:cfg.order.filter(id=>id!==REJECT).map(id=>cfg.map.get(id)),cfg};
+}
+function packageTemplate(profile,name,selection=null){
+  const cfg=compile(profile),ids=new Map(),topics=[];
+  for(const id of cfg.order){
+    if(id===REJECT||(selection&&!selection.has(id)))continue;
+    const n=cfg.map.get(id);
+    if(n.parent&&!ids.has(n.parent))throw Error("所选主题缺少上级");
+    ids.set(id,"t"+(ids.size+1));
+    topics.push({id:ids.get(id),parent:ids.get(n.parent)||null,name:n.name,
+      keywords:cfg.tokens.get(id),priority:n.priority??null,enabled:n.on});
+  }
+  return {kind:"shuzhai-template",version:1,name:shareName(name),topics};
+}
+function shareJSON(profile,name,selection){
+  const text=JSON.stringify(packageTemplate(profile,name,selection),null,2);
+  parseTemplate(text);
+  return text;
+}
+function suggestName(value,store){
+  const labels=new Set([...templates.map(t=>norm(t.label)),...Object.values(store).filter(p=>p.label).map(p=>norm(p.label))]);
+  if(!labels.has(norm(value)))return value;
+  for(let i=2;;i++){
+    const suffix="（"+i+"）",s=value.slice(0,48-suffix.length)+suffix;
+    if(!labels.has(norm(s)))return s;
+  }
+}
+function planImport(parsed,store,target=null,extend=false){
+  const model=target?clone(target):newProfile("blank");
+  const idMap=new Map(),lines=[],counts={added:0,conflict:0,skipped:0,extended:0};
+  for(const incoming of parsed.rows){
+    const parent=incoming.parent?idMap.get(incoming.parent):null;
+    let match=model.nodes.find(n=>n.parent===parent&&norm(n.name)===norm(incoming.name));
+    let action,detail="";
+    const keywords=splitTerms(incoming.terms);
+    if(!match){
+      match={...incoming,id:transferID("node-"),parent};
+      model.nodes.push(match);action="added";
+    }else{
+      const old=splitTerms(match.terms),seen=new Set(old.map(norm));
+      const extra=keywords.filter(k=>!seen.has(norm(k)));
+      const different=match.on!==incoming.on||(match.priority??null)!==incoming.priority||old.some(k=>!keywords.some(w=>norm(w)===norm(k)));
+      if(extend&&extra.length){
+        match.terms=[...old,...extra].join("、");action="extended";
+        detail="追加 "+extra.join("、")+" · 保留原优先级和启用状态";
+      }else if(different||extra.length){
+        action="conflict";detail="本地 "+(old.join("、")||"无关键词")+" · "+(match.on?"启用":"停用")+" · "+rankText(match);
+      }else action="skipped";
+    }
+    idMap.set(incoming.id,match.id);counts[action]++;
+    lines.push({path:pathLabel(incoming.id,parsed.cfg),action,detail,keywords:keywords.join("、"),
+      rank:rankText(incoming),enabled:incoming.on});
+  }
+  compile(model);
+  if(!target){
+    model.template=transferID("shared-");
+    model.label=suggestName(parsed.name,store);
+    const signature=JSON.stringify(packageTemplate(model,model.label).topics);
+    const duplicate=Object.values(store).find(p=>isImported(p.template)&&
+      JSON.stringify(packageTemplate(p,p.label).topics)===signature);
+    if(duplicate)return {model,lines,counts,duplicate:duplicate.label};
+  }
+  return {model,lines,counts};
+}
+function rankText(n){return n.parent&&n.priority==null?"随上级":priorityNames[n.priority??0]}
+
+const other="待分类";
+const types = ["图书","期刊论文","学位论文","其他与待核"];
+const formats=[
+  ["常用阅读格式",["PDF","EPUB"]],
+  ["论文与文稿",["DOCX","DOC","WPS","ODT","RTF","PAGES","TXT","MD"]],
+  ["中文学术资料",["CAJ","NH","KDH"]],
+  ["其他电子书",["MOBI","AZW","AZW3","DJVU","DJV","FB2"]],
+  ["讲稿与课件",["PPTX","PPT"]]
+];
+const supported=formats.flatMap(g=>g[1]);
+const extension=p=>p.split(".").pop().toUpperCase();
+const nonlit="疑似非文献";
+const rejectTerms="简历、实习生、aigc全文报告、查重报告、检测报告、个人履历、报销单、行程单、发票、收据、水单、订单详情、成绩单、准考证、申请表、报名表、登记表、考核表、年度考核、立项名单、通知书、录取通知、试卷扫描、作业扫描、学情分析、会议手册、参会回执、证明材料、身份证、缴费、个人信息表、体检报告、保险单、劳动合同、银行卡、机票、车票、入场券、邀请函、课表、电子客票、准予毕业、一寸照、奖学金申请";
+function splitTerms(text) {
+  const result=new Map();
+  for (const raw of text.split(/[，,、;；\n]+/)) {
+    const word=raw.trim();
+    if (word && !result.has(norm(word))) result.set(norm(word),word);
+  }
+  return Array.from(result.values());
+}
+function norm(str) {
+  return str.normalize("NFKC").toLowerCase().replace(/[_‐‑–—-]+/g," ").replace(/\s+/g," ");
+}
+function hit(txt,key) {
+  const k=norm(key).trim();
+  if (!k) return false;
+  if (/^[a-z0-9 ]+$/.test(k)) return new RegExp("(^|[^a-z])"+k.replace(/ +/g," +")+"(?=$|[^a-z])").test(txt);
+  return txt.replace(/ /g,"").includes(k.replace(/ /g,""));
+}
+function inferType(name,combined,pages) {
+  let type=types[3];
+  if (/\.(epub|mobi|azw3?|fb2)$/i.test(name)) type=types[0];
+  else if (/(博士|硕士|碩士)(研究生)?(学位|學位)?(论文|論文)|学位论文|dissertation|ph\.?d\.? thesis|master.s thesis/.test(combined)) type=types[2];
+  else if (/图书在版编目|版权页|isbn[ :\d]|出版社|出版公司|著作集|全集|文集|专著|university press/.test(combined) || pages>=100) type=types[0];
+  else if (/期刊|学报|第\s*\d+\s*期|journal of|vol\.?\s*\d+|issn|doi\s*[:：]?\s*10\.|10\.\d{4,9}\//.test(combined)) type=types[1];
+  return type;
+}
+
+// Beta 3 never writes older snapshots. Only known templates can be activated.
+const ns="extensions.mondwacht.shuzhai.", treeKey=ns+"templatesV5", backupKey=ns+"previousV5";
+const REJECT="reject", UNKNOWN="unassigned";
+const rootName="书斋 · Shuzhai";
+const priorityNames=["普通","优先","最高"];
+const choices=[],enabled=[];
+let rules,settings,profiles,configured;
+function readPref(key,fallback=""){return Services.prefs.getStringPref(key,fallback)}
+function writeDev(key,value){
+  if(!key.startsWith(ns)) throw Error("禁止修改正式版配置");
+  Services.prefs.setStringPref(key,value);
+}
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function newProfile(id){
+  if(!templateById(id))throw Error("请选择可用的分类模板");
+  return {template:id,version:3,nodes:templateNodes(id),formats:["PDF","EPUB"]};
+}
+function defaultKeywords(id,template){
+  if(id===REJECT)return rejectTerms;
+  if(isImported(template))return undefined;
+  return templateNodes(template).find(n=>n.id===id)?.terms;
+}
+function compile(model){
+  if(model.version!==3||!Array.isArray(model.nodes)||!Array.isArray(model.formats)||
+     !model.formats.length||model.formats.some(f=>!supported.includes(f))) throw Error("无法识别配置或扫描格式");
+  const map=new Map(),siblings=new Set(),children=new Map();
+  for(const item of model.nodes){
+    const {id,parent,name,terms,on}=item;
+    if(typeof id!=="string"||!id||map.has(id)||id===UNKNOWN||typeof terms!=="string"||
+       typeof on!=="boolean"||typeof name!=="string"||!name.trim()||name===other||
+       (name===nonlit&&id!==REJECT)) throw Error("无效的主题编号或名称");
+    if(item.priority!=null&&![0,1,2].includes(item.priority))throw Error("优先级无效");
+    if(parent===REJECT||id===REJECT&&(parent!==null||name!==nonlit)) throw Error("排除规则必须单独保留");
+    const key=JSON.stringify([parent,norm(name.trim())]);
+    if(siblings.has(key)) throw Error("同一目录中已经有这个名称");
+    siblings.add(key);map.set(id,item);
+    if(!children.has(parent)) children.set(parent,[]);
+    children.get(parent).push(item);
+  }
+  if(!map.has(REJECT))throw Error("缺少内置规则");
+  const chains=new Map(),paths=new Map([[UNKNOWN,other]]),live=new Set(),tokens=new Map();
+  for(const item of map.values()){
+    const chain=[];
+    for(let cur=item;cur;cur=map.get(cur.parent)){
+      if(chain.includes(cur)) throw Error("不能把主题移到自身或其下级中");
+      chain.unshift(cur);
+      if(cur.parent!==null&&!map.has(cur.parent)) throw Error("找不到上级主题");
+    }
+    if(chain.length>3)throw Error("移动后会超过三级，请选择更高一级的目录");
+    chains.set(item.id,chain);
+    paths.set(item.id,chain.map(c=>c.name).join(" › "));
+    if(chain.every(c=>c.on))live.add(item.id);
+    tokens.set(item.id,splitTerms(item.terms));
+  }
+  const group=n=>n.id===REJECT?1:0;
+  const order=[];
+  function visit(parent){
+    for(const n of (children.get(parent)||[]).sort((a,b)=>group(a)-group(b))){
+      order.push(n.id);visit(n.id);
+    }
+  }
+  visit(null);
+  const rows=order.filter(id=>live.has(id)&&id!==REJECT);
+  const under=(id,parent)=>chains.get(id)?.some(n=>n.id===parent)||false;
+  const ranks=new Map();
+  for(const id of order){
+    const n=map.get(id);
+    ranks.set(id,n.priority??ranks.get(n.parent)??0);
+  }
+  const rank=id=>ranks.get(id)??0;
+  return {map,chains,paths,live,children,tokens,order,rows,under,rank};
+}
+function revise(model,id,properties){
+  const next=clone(model);
+  const item=next.nodes.find(n=>n.id===id);
+  if(!item)throw Error("找不到主题");
+  for(const prop of ["name","parent","on","terms","priority"]){
+    if(Object.hasOwn(properties,prop))item[prop]=properties[prop];
+  }
+  compile(next);
+  return next;
+}
+function cleanName(value){
+  const name=value.trim();
+  if(!name||name.length>32||/[›\r\n]/.test(name)||[other,nonlit].includes(name))
+    throw Error("请填写 1–32 字的主题名，不能含路径分隔符或使用保留名称");
+  return name;
+}
+function createNode(model,parent,value,id){
+  const next=clone(model);
+  next.nodes.push({id,parent,name:cleanName(value),terms:"",on:true});
+  compile(next);
+  return next;
+}
+// Keep V4 (including any retired profile) untouched, even after save and undo.
+function readSnapshot(key,oldSuffix){
+  const raw=readPref(key)||readPref(ns+oldSuffix);
+  if(!raw)return {profiles:{}};
+  const stored=JSON.parse(raw);
+  const available={};
+  for(const [id,item] of Object.entries(stored.profiles||{})){
+    if((templateById(id)||isImported(id))&&item?.template===id)available[id]=item;
+  }
+  const current=Object.hasOwn(available,stored.current)?stored.current:null;
+  return {current,profiles:available};
+}
+function recoverable(){
+  const prior=readSnapshot(backupKey,"previousV4");
+  if(prior.current)return prior;
+  return JSON.parse(readPref(backupKey)||"{}").empty?{empty:true}:null;
+}
+function saveTree(model,otherProfiles=profiles){
+  if(!templateById(model.template)&&!isImported(model.template))throw Error("请先选择分类模板");
+  const all={...otherProfiles,[model.template]:model};
+  for(const item of Object.values(all))compile(item);
+  const serialized=JSON.stringify({current:model.template,profiles:all});
+  if(serialized.length>220000)throw Error("设置内容过长，请精简关键词");
+  const prev=readSnapshot(treeKey,"templatesV4");
+  if(JSON.stringify(prev)!==serialized){
+    const oldBackup=readPref(backupKey);
+    writeDev(backupKey,JSON.stringify(prev.current?prev:{current:null,profiles:{},empty:true}));
+    try{writeDev(treeKey,serialized)}catch(e){writeDev(backupKey,oldBackup);throw e}
+    return;
+  }
+  writeDev(treeKey,serialized);
+}
+function restorePrevious(){
+  const prior=recoverable();
+  if(!prior)throw Error("还没有上次保存的设置");
+  if(prior.empty){
+    const current=readPref(treeKey);
+    writeDev(treeKey,"{}");writeDev(backupKey,current);
+  }else saveTree(prior.profiles[prior.current],prior.profiles);
+  reload();
+}
+function reload(){
+  const data=readSnapshot(treeKey,"templatesV4");
+  profiles=data.profiles;
+  configured=!!data.current;
+  settings=configured?clone(profiles[data.current]):newProfile("blank");
+  if(!configured){
+    const raw=readPref(ns+"standaloneFormats","[]");
+    const selected=supported.filter(ext=>JSON.parse(raw).includes(ext));
+    if(selected.length)settings.formats=selected;
+  }
+  rules=compile(settings);
+  choices.splice(0,choices.length,...rules.rows,UNKNOWN);
+  enabled.splice(0,enabled.length,...settings.formats);
+}
+const pathLabel=(id,cfg=rules)=>cfg.paths.get(id)||other;
+const matchesFilter=(id,filter,nested=true,cfg=rules)=>!filter||id===filter||(nested&&cfg.under(id,filter));
+function classify(name,excerpt="",pages=0,cfg=rules){
+  const title=norm(name.replace(/\.[a-z0-9]{1,6}$/i,""));
+  const first=norm(excerpt.slice(0,2200)),scores=new Map();
+  for(const id of cfg.rows){
+    let score=0,top="",fallback="";
+    for(const term of cfg.tokens.get(id)){
+      if(hit(title,term)){score+=6;top=top||term}
+      else if(first&&hit(first,term)){score++;fallback=fallback||term}
+    }
+    if(score)scores.set(id,{score,keyword:top||fallback});
+  }
+  // A child needs its own match. Matching ancestors provide context.
+  const candidates=[];
+  for(const [id,match] of scores){
+    const chain=cfg.chains.get(id);
+    const priority=cfg.rank(id);
+    const strength=chain.reduce((sum,n)=>sum+(scores.get(n.id)?.score||0),0);
+    candidates.push({id,priority,strength,depth:chain.length,keyword:match.keyword});
+  }
+  candidates.sort((a,b)=>b.priority-a.priority||b.strength-a.strength||b.depth-a.depth);
+  // Resolve identically named leaves by the evidence in their parent paths.
+  // A different user-assigned rank breaks an otherwise ambiguous tie.
+  let winner=candidates[0],ambiguous=false;
+  if(winner){
+    const peers=candidates.filter(x=>x.priority===winner.priority&&norm(cfg.map.get(x.id).name)===norm(cfg.map.get(winner.id).name));
+    peers.sort((a,b)=>b.strength-a.strength);
+    winner=peers[0];
+    ambiguous=peers.length>1&&peers[1].strength===winner.strength;
+  }
+  return {subject:!winner||ambiguous?UNKNOWN:winner.id,keyword:winner?.keyword,
+    type:inferType(name,title+" "+first),ambiguous:!!ambiguous};
+}
+function combine(a,b){
+  if(a===UNKNOWN)return b;
+  if(b===UNKNOWN)return a;
+
+  if(rules.rank(a)!==rules.rank(b))return rules.rank(a)>rules.rank(b)?a:b;
+  if(rules.under(b,a))return b;
+  if(rules.under(a,b))return a;
+  return b;
+}
+reload();
+
+// Both the offline demo and Zotero use this controller. Only file/clipboard I/O differs.
+function setupSharing(win,context){
+  const doc=win.document,$=id=>doc.getElementById(id);
+  const transport=templateTransport(win);
+  const node=(tag,text,cls)=>{
+    const el=doc.createElementNS("http://www.w3.org/1999/xhtml",tag);
+    if(text!==undefined)el.textContent=text;
+    if(cls)el.className=cls;
+    return el;
+  };
+  let current,parsed,plan,selection,epoch=0;
+  const status=(msg,err=false)=>{
+    $("exchangeNote").textContent=msg;$("exchangeNote").classList.toggle("bad",err);
+  };
+  function reset(){
+    epoch++;
+    current=parsed=plan=selection=null;
+    for(const id of ["incoming","exportName","newLabel"])$(id).value="";
+    for(const id of ["reviewList","exportList"])$(id).replaceChildren();
+    $("review").hidden=$("manualCopy").hidden=true;
+    $("manualCopy").value="";
+    $("sharePane").hidden=true;
+    $("shareTab").setAttribute("aria-pressed","false");
+    $("normalFooter").hidden=false;
+  }
+  function switchMode(exporting){
+    epoch++;
+    $("sendPane").hidden=!exporting;$("receivePane").hidden=exporting;
+    $("sendTab").setAttribute("aria-pressed",String(exporting));
+    $("receiveTab").setAttribute("aria-pressed",String(!exporting));
+    status("");
+    if(exporting)updateExport();
+    else if(parsed)preview();
+  }
+  function open(){
+    reset();
+    current=context();
+    if(!current)return;
+    $("normalFooter").hidden=true;
+    $("sharePane").hidden=false;$("shareTab").setAttribute("aria-pressed","true");
+    $("sendTab").disabled=!current.draft;
+    $("mergeMode").disabled=!current.draft;
+    $("mergeMode").textContent=current.draft?"合并到「"+profileName(current.draft.template,current.store)+"」":"合并到当前模板";
+    $("mergeMode").title=current.draft?"仅对同一路径比较差异":"先选择一个本地模板才能合并";
+    if(current.draft){
+      $("exportName").value=profileName(current.draft.template,current.store);
+      const cfg=compile(current.draft);
+      selection=new Set(cfg.rows);
+      drawExport(cfg);
+    }
+    switchMode(!!current.draft);
+  }
+  function drawExport(cfg){
+    const list=$("exportList"),controls=new Map();
+    list.replaceChildren();
+    for(const id of cfg.order){
+      if(id===REJECT)continue;
+      const n=cfg.map.get(id);
+      const label=node("label"),box=node("input"),info=node("div");
+      box.type="checkbox";box.value=id;box.checked=selection.has(id);
+      box.setAttribute("aria-label",pathLabel(id,cfg));
+      label.style.paddingLeft=(10+16*(cfg.chains.get(id).length-1))+"px";
+      info.append(node("b",n.name),node("span"," · "+rankText(n)+(n.on?"":" · 停用")),node("small",cfg.tokens.get(id).join("、")||"无关键词"));
+      controls.set(id,box);
+      box.onchange=()=>{
+        if(box.checked)for(const n of cfg.chains.get(id))selection.add(n.id);
+        for(const key of controls.keys())if(cfg.under(key,id)){
+          if(box.checked)selection.add(key);else selection.delete(key);
+        }
+        for(const [key,ck] of controls)ck.checked=selection.has(key);
+        updateExport();
+      };
+      label.append(box,info);list.append(label);
+    }
+    if(!controls.size)list.append(node("p","当前模板暂无主题。请在「多级目录」中创建后再导出。"));
+  }
+  function updateExport(){
+    $("manualCopy").hidden=true;$("manualCopy").value="";
+    $("saveJson").disabled=$("copyJson").disabled=true;
+    $("outCount").textContent="已选 "+selection.size+" 个主题";
+    if(!selection.size){status("请至少勾选一个主题。");return}
+    try{
+      const data=parseTemplate(outText());
+      const count=data.rows.reduce((sum,n)=>sum+data.cfg.tokens.get(n.id).length,0);
+      $("outCount").textContent+=" · "+count+" 个关键词";
+      $("saveJson").disabled=$("copyJson").disabled=false;
+      status("分享前请检查名称和关键词。勾选子主题也会带上它的上级规则。");
+    }catch(e){status(e.message,true)}
+  }
+  const outText=()=>shareJSON(current.draft,$("exportName").value,selection);
+  $("exportName").oninput=updateExport;
+  function selectAll(all){
+    const cfg=compile(current.draft);
+    selection=new Set(all?cfg.order.filter(k=>k!==REJECT):[]);
+    drawExport(cfg);updateExport();
+  }
+  $("allTopics").onclick=()=>selectAll(true);
+  $("noneTopics").onclick=()=>selectAll(false);
+  $("saveJson").onclick=async()=>{
+    const token=epoch;
+    try{
+      const text=outText(),name=shareName($("exportName").value).replace(/[\\/:*?"<>|\x00-\x1f]/g,"-");
+      const saved=await transport.save(text,"书斋-"+name+".json");
+      if(token===epoch)status(saved?"已导出 JSON。可把文件发给同学，对方在「导入模板」中打开即可。":"已取消导出。");
+    }catch(e){if(token===epoch)status("导出未完成。"+e.message,true)}
+  };
+  $("copyJson").onclick=async()=>{
+    const token=epoch,text=outText();
+    try{
+      await transport.copy(text);
+      if(token===epoch)status("模板文本已复制。对方粘贴到「导入模板」后即可预览。");
+    }catch{
+      if(token!==epoch)return;
+      const box=$("manualCopy");box.hidden=false;box.value=text;box.focus();box.select();
+      status("当前环境不允许直接复制。已为你选中文本，请用 ⌘C 或 Ctrl+C 复制。");
+    }
+  };
+  $("sendTab").onclick=()=>switchMode(true);
+  $("receiveTab").onclick=()=>switchMode(false);
+  function resetPreview(){
+    plan=parsed=null;$("review").hidden=true;$("acceptTemplate").disabled=true;
+    $("reviewList").replaceChildren();status("");
+  }
+  function load(text){
+    resetPreview();
+    try{
+      parsed=parseTemplate(text);
+      $("incoming").value=text;
+      $("newLabel").value=suggestName(parsed.name,current.store);
+      $("extend").checked=false;
+      setMerge(false);
+    }catch(e){status(e.message,true)}
+  }
+  $("openJson").onclick=async()=>{
+    const token=++epoch;
+    try{
+      const text=await transport.read();
+      if(token===epoch&&text!==null){$("incoming").value="";load(text)}
+    }catch(e){if(token===epoch){resetPreview();status("读取失败。"+e.message,true)}}
+  };
+  $("sampleJson").onclick=()=>{epoch++;load(exampleJSON)};
+  $("incoming").oninput=()=>{epoch++;resetPreview()};
+  $("parseText").onclick=()=>{epoch++;load($("incoming").value)};
+  function setMerge(merge){
+    $("newMode").setAttribute("aria-pressed",String(!merge));
+    $("mergeMode").setAttribute("aria-pressed",String(merge));
+    $("extraRules").hidden=!merge;
+    $("labelLine").hidden=merge;
+    preview();
+  }
+  function preview(){
+    if(!parsed)return;
+    $("review").hidden=false;
+    const merge=$("newMode").getAttribute("aria-pressed")==="false";
+    $("acceptTemplate").disabled=true;
+    $("reviewList").replaceChildren();
+    $("stats").textContent="";plan=null;
+    try{
+      const next=planImport(parsed,current.store,merge?current.draft:null,$("extend").checked);
+      const labels={added:"新增",conflict:"保留本地",skipped:"已相同",extended:"补词"};
+      const c=next.counts;
+      $("stats").textContent=parsed.name+"　·　新增 "+c.added+"　冲突 "+c.conflict+"　跳过 "+c.skipped+"　补词 "+c.extended;
+      for(const line of next.lines){
+        const item=node("div"),info=node("div");
+        info.append(node("b",line.path),node("small","传入 · "+line.rank+" · "+(line.enabled?"启用":"停用")+" · "+(line.keywords||"无关键词")));
+        if(line.detail)info.append(node("small",line.detail,"difference"));
+        item.append(node("span",labels[line.action],line.action),info);
+        $("reviewList").append(item);
+      }
+      if(merge&&!c.added&&!c.extended){status("没有需要写入的变更。相同路径的本地规则已保留。");return}
+      if(!merge){
+        if(next.duplicate){status("已存在相同模板「"+next.duplicate+"」，无需重复导入。");return}
+        const label=shareName($("newLabel").value);
+        if(suggestName(label,current.store)!==label)throw Error("名称已被使用，请换一个名字。");
+        next.model.label=label;
+      }
+      $("acceptTemplate").disabled=false;
+      status("先加入草稿，核对后点「保存设置」。取消设置可放弃修改。");
+      plan=next;
+    }catch(e){status(e.message,true)}
+  }
+  $("mergeMode").onclick=()=>setMerge(true);
+  $("newMode").onclick=()=>setMerge(false);
+  $("extend").onchange=preview;$("newLabel").oninput=preview;
+  $("acceptTemplate").onclick=()=>{
+    if(!plan)return;
+    const model=plan.model,commit=current.stage;
+    reset();commit(model);
+  };
+  return {open,reset};
+}
+
+// Inspection result contains signals, not the document text. This module is also used by the demo.
+const CAND="文献候选",CHECK="需要确认",OUT="疑似非学术";
+const buckets=[CAND,CHECK,OUT],memoryKey=ns+"review1";
+function signals(text="",pages=0,source="",table=false,warning=""){
+  const x=text.normalize("NFKC").slice(0,8000).replace(/[ \t]+/g," ");
+  const flags=[];
+  for(const [name,re] of [
+    ["摘要",/摘\s*要|\babstract\b/i],["关键词",/关键[词字]|\bkey\s*words?\b/i],
+    ["参考文献",/参考文献|\breferences\b|bibliography/i],["DOI",/\b10\.\d{4,9}\/[-._;()/:a-z\d]+/i],
+    ["ISSN",/ISSN\s*[:：]?\s*\d{4}-?\d{3}[\dX]/i],
+    ["ISBN",/(?:ISBN(?:-1[03])?|urn:isbn:)\s*[:：]?\s*(?:[0-9][ -]?){9,12}[0-9X]\b/i],
+    ["出版信息",/出版社|图书在版编目|版权页|university press|cataloging.in.publication/i],
+    ["目录",/目\s*录|table of contents/i],["学位论文",/学位论文|博士论文|硕士论文|doctoral dissertation/i],
+    ["研究报告",/研究报告|调研报告|research report/i]
+  ])if(re.test(x))flags.push(name);
+  const admin=[];
+  for(const [label,re] of [
+    ["发票字段",/发票号码|纳税人识别号|价税合计|开票日期|购买方名称/],
+    ["简历栏目",/求职意向|期望薪资|应聘岗位|个人简历|岗位申请/],
+    ["表单字段",/申请人签字|经办人签字|审批意见|单位盖章|报名信息|填表日期|身份证号/],
+    ["合同条款",/甲方[（(：:]|乙方[（(：:]|合同编号|签订日期/],
+    ["票务字段",/旅客姓名|登机口|电子客票号|入住日期|订单编号/]
+  ])if(re.test(x))admin.push(label);
+  return {flags,admin,table,pages,source,warning,empty:!x.trim()};
+}
+function assess(name,e,config=rules,allowList=settings.allow||"",aliases=[]){
+  const titles=[name,...aliases].map(n=>norm(n.replace(/\.[^.]+$/,"")));
+  const title=titles.join(" ");
+  const found=words=>words.find(w=>titles.some(t=>hit(t,w)));
+  const allowed=found(splitTerms(allowList));
+  const blocked=config.live.has(REJECT)&&found(config.tokens.get(REJECT));
+  const positive=[],negative=[],notes=[];
+  const {flags,admin,pages,source,table,warning}=e;
+  const has=key=>flags.includes(key);
+  const journal=has("DOI")||has("ISSN")||has("摘要")&&has("关键词");
+  const book=has("ISBN")||has("出版信息")&&(has("目录")||pages>=60);
+  const thesis=has("学位论文")||/学位论文|博士论文|硕士论文/.test(title);
+  const titleScholarly=/研究|文献综述|学报|论文|期刊|学术|出版社|专著|理论探析|\b(journal|research|university press|dissertation)\b/i.test(title);
+  const ebook=/\.(epub|azw3?|mobi|fb2)$/i.test(name);
+  const draft=/未发表|初稿|送审稿|草稿|匿名稿|盲审|修改稿|未定稿|开题报告|投稿版|工作稿|保密|底稿|\bdraft\b/i.test(title);
+  if(blocked)negative.push("文件名命中排除词「"+blocked+"」");
+  if(admin.length)negative.push("正文含"+admin.join("、"));
+  if(table)notes.push("检测到表格结构");
+  if(draft)negative.push("文件名提示可能是未公开稿件");
+  if(allowed)positive.push("文件名命中保留词「"+allowed+"」");
+  if(flags.length)positive.push("检出"+flags.join("、"));
+  if(titleScholarly)positive.push("文件名有学术或出版线索");
+  if(ebook)positive.push(extension(name)+" 电子书格式");
+  if(pages)notes.push("共 "+pages+" 页");
+  if(source)notes.push(source);
+  if(warning)notes.push(warning);
+  const strong=journal||book||thesis||has("研究报告")||has("参考文献")&&has("摘要")||
+    (titleScholarly&&flags.length>0)||(pages>=100&&has("目录"))||(ebook&&!warning);
+  const opposed=blocked||admin.length>0;
+  const academic=strong||titleScholarly||flags.length>0||ebook;
+  const hardAdmin=admin.length>0&&(table||pages>0&&pages<=4||admin.length>1);
+  let decision=CHECK,why;
+  if(allowed){
+    decision=CAND;why="按保留词列为候选";
+  }else if(draft){
+    why="可能是个人稿件，请核对";
+  }else if(opposed&&academic){
+    why="文献和非学术线索同时出现";
+  }else if(blocked||hardAdmin){
+    decision=OUT;why=blocked?"命中排除词「"+blocked+"」":admin[0]+"与短文档或表格特征相符";
+  }else if(strong&&!warning&&!opposed){
+    decision=CAND;why=flags.length?flags.slice(0,3).join(" · "):thesis?"文件名含学位论文标记":"电子书格式";
+  }else{
+    why=warning|| (opposed?"存在表单线索，证据不足":table?"表格为主，文献线索不足":"可用的文献线索不足");
+  }
+  const inferred=thesis?types[2]:book||ebook?types[0]:journal?types[1]:has("研究报告")?"研究报告":types[3];
+  return {decision,why,positive,negative,notes,inferred,caution:!!(draft||opposed||decision!==CAND)};
+}
+function readMemory(){
+  try{return new Map(JSON.parse(readPref(memoryKey,"[]")).filter(([k,v])=>typeof k==="string"&&buckets.includes(v)))}
+  catch{return new Map()}
+}
+function rememberDecision(hash,value){
+  if(!hash)return;
+  const memory=readMemory();memory.delete(hash);
+  if(value)memory.set(hash,value);
+  writeDev(memoryKey,JSON.stringify([...memory].slice(-500)));
+}
+function recheck(r,memory=readMemory()){
+  const old=r.bucket;
+  const report=assess(r.name,r.signals||signals(),rules,settings.allow,r.aliases);
+  const saved=r.hash&&memory.get(r.hash);
+  r.report=report;
+  r.bucket=r.verdict||saved||report.decision;
+  r.reason=(r.verdict?"本次手动调整":saved?"沿用本机纠正":"")||report.why;
+  if(old&&old!==r.bucket)r.selected=false;
+  if(!r.item)r.type=report.inferred;
+  if(r.state==="需检查"){r.bucket=CHECK;r.reason="文件检查未通过";r.selected=false}
+}
+function selectable(r){return r.bucket===CAND&&r.state==="可入库"}
+function requiresReview(r){return r.bucket!==CAND||r.report?.caution}
+
+function reviewPanel(win,after){
+  const doc=win.document,$=key=>doc.getElementById(key);
+  const modal=$("explain");
+  let row,origin;
+  function close(){
+    modal.hidden=true;
+    for(const el of doc.body.children)el.inert=false;
+    origin?.focus({preventScroll:true});
+  }
+  function decide(value){
+    const persist=$("remember").checked;
+    try{
+      rememberDecision(row.hash,persist?value:null);
+    }catch{$("memoryHint").textContent="保存失败，请取消记忆选项后再试。";return}
+    row.verdict=persist?null:value;
+    close();
+    after(row);
+  }
+  $("dismiss").onclick=close;
+  $("restoreVerdict").onclick=()=>decide(null);
+  modal.onclick=e=>{if(e.target===modal)close()};
+  win.addEventListener("keydown",e=>{
+    if(modal.hidden)return;
+    if(e.key==="Escape"){e.preventDefault();close()}
+    if(e.key==="Tab"){
+      const list=Array.from(modal.querySelectorAll("button:not(:disabled),input:not(:disabled)"));
+      const i=list.indexOf(doc.activeElement);
+      if(list.length){e.preventDefault();list[(i+(e.shiftKey?-1:1)+list.length)%list.length].focus()}
+    }
+  });
+  return function showReason(r,button){
+    row=r;origin=button;
+    const d=r.report;
+    $("reasonName").textContent=r.name;
+    $("reasonSummary").textContent=r.bucket+"　·　"+r.reason;
+    $("reasonSummary").dataset.kind=r.bucket;
+    $("baseVerdict").hidden=r.reason===d.why;
+    $("baseVerdict").textContent="规则建议　"+d.decision+"　·　"+d.why;
+    $("pos").textContent=d.positive.join(" · ")||"未发现明确的学术标记";
+    $("neg").textContent=d.negative.join(" · ")||"未发现排除线索";
+    $("scope").textContent=[extension(r.name),...d.notes].join(" · ");
+    $("subjectInfo").textContent=(r.override?"手动指定　":"主题建议　")+pathLabel(r.override||r.subject)+
+      (!r.override&&r.keyword?"　·　命中「"+r.keyword+"」":"");
+    $("remember").disabled=!r.hash||r.state==="需检查";
+    $("remember").checked=!!r.hash&&readMemory().has(r.hash);
+    $("memoryHint").textContent="仅在本机记录内容指纹和选择。相同内容改名后也能识别，不影响其他文件。";
+    $("restoreVerdict").disabled=!(r.verdict||$("remember").checked);
+    $("decisionButtons").replaceChildren();
+    for(const category of buckets){
+      const b=doc.createElementNS("http://www.w3.org/1999/xhtml","button");
+      b.textContent=category;b.dataset.kind=category;b.setAttribute("aria-pressed",String(r.bucket===category));
+      b.disabled=r.state==="需检查";
+      b.onclick=()=>decide(category);
+      $("decisionButtons").append(b);
+    }
+    modal.hidden=false;
+    for(const el of doc.body.children)if(el!==modal)el.inert=true;
+    $("reasonCard").scrollTop=0;$("dismiss").focus();
+  };
+}
+
+// Scan scope and the result filter refer to different moments in time.
+function mountScanScope(win,notify){
+  const doc=win.document,$=id=>doc.getElementById(id);
+  const make=(tag,text)=>{
+    const el=doc.createElementNS("http://www.w3.org/1999/xhtml",tag);
+    if(text)el.textContent=text;
+    return el;
+  };
+  const boxes=new Map(), groups=[];
+  let lastScan=null;
+  function fold(closed){
+    $("formatOptions").hidden=closed;
+    $("formatToggle").setAttribute("aria-expanded",String(!closed));
+    $("formatToggle").textContent=closed?"展开格式":"收起";
+    $("scopeTools").hidden=closed;
+    $("shortScope").hidden=!closed;
+  }
+  function sync(){
+    for(const [ext,box] of boxes)box.checked=enabled.includes(ext);
+    for(const [box,exts] of groups){
+      const n=exts.filter(ext=>enabled.includes(ext)).length;
+      box.checked=n===exts.length;
+      box.indeterminate=n>0&&!box.checked;
+    }
+    $("scopeCount").textContent="已选 "+enabled.length+" / "+supported.length+" 种";
+    $("shortScope").textContent=enabled.join("、");
+    $("shortScope").title=enabled.join("、");
+    const stale=lastScan!==null&&(lastScan.length!==enabled.length||lastScan.some(k=>!enabled.includes(k)));
+    $("scopeTip").textContent=stale?"格式已更改，请重新扫描":configured?"勾选即保存到当前模板":"勾选即保存";
+    $("scopeTip").classList.toggle("pending",stale);
+  }
+  function change(next){
+    const selected=supported.filter(ext=>next.has(ext));
+    if(!selected.length){
+      sync();notify("请至少保留一种格式。可以先勾选需要的格式，再取消其他格式。",true);return;
+    }
+    try{
+      if(configured)saveTree({...settings,formats:selected});
+      else writeDev(ns+"standaloneFormats",JSON.stringify(selected));
+      reload();sync();notify("扫描范围已保存，下一次扫描使用。当前列表和勾选保持不变。");
+    }catch(e){
+      sync();notify("保存格式失败。"+String(e.message||e),true);
+    }
+  }
+  function checkbox(title,text){
+    const label=make("label"),box=make("input");
+    box.type="checkbox";
+    box.setAttribute("aria-label",title);
+    label.append(box,doc.createTextNode(text));
+    return [label,box];
+  }
+  for(const [group,exts] of formats){
+    const line=make("div");line.className="formatLine";
+    const [header,groupBox]=checkbox("选择整组"+group,group);
+    header.className="groupHeading";groupBox.dataset.group=group;
+    header.title="勾选或取消这一组";
+    groups.push([groupBox,exts]);
+    groupBox.onchange=()=>{
+      const next=new Set(enabled);
+      for(const ext of exts)groupBox.checked?next.add(ext):next.delete(ext);
+      change(next);
+    };
+    const options=make("div");options.className="formatChoices";
+    for(const ext of exts){
+      const [label,box]=checkbox(ext,ext);box.value=ext;
+      boxes.set(ext,box);
+      box.onchange=()=>{
+        const next=new Set(enabled);
+        box.checked?next.add(ext):next.delete(ext);
+        change(next);
+      };
+      options.append(label);
+    }
+    line.append(header,options);
+    $("formatOptions").append(line);
+  }
+  $("scopeAll").onclick=()=>change(new Set(supported));
+  $("scopeDefault").onclick=()=>change(new Set(["PDF","EPUB"]));
+  $("formatToggle").onclick=()=>fold(!$("formatOptions").hidden);
+  fold(false);sync();
+  return {sync, scanned(){
+    lastScan=enabled.slice();
+    fold(true);sync();
+  }};
+}
+
+function setupEditor(win,onSaved){
+  const doc=win.document,$=id=>doc.getElementById(id);
+  const node=(tag,text)=>{const el=doc.createElementNS("http://www.w3.org/1999/xhtml",tag);if(text!==undefined)el.textContent=text;return el};
+  let draft,topic,mode=null,working,chosen;
+  const message=(s,error=false)=>{$("settingsMsg").textContent=s;$("settingsMsg").classList.toggle("error",error)};
+  const hint=()=>message("只更新书斋的分类规则。已入库的文件和目录保持原样。");
+  const safe=fn=>{try{return fn()}catch(e){message(e.message||String(e),true);return false}};
+  const sharing=setupSharing(win,()=>{
+    if(topic){
+      if(!draft.formats.length){tab(false);message("至少勾选一种扫描格式。",true);return null}
+      if(mode&&$("newName").value.trim()){message("请先完成主题命名。",true);return null}
+      appendWord();working[chosen]=draft;cancelAction();
+    }
+    for(const id of ["templatePane","formatsPane","rulesPane"])$(id).hidden=true;
+    for(const id of ["templateTab","formatsTab","rulesTab"])$(id).setAttribute("aria-pressed","false");
+    return {draft:chosen?draft:null,store:working,stage:model=>{
+      working[model.template]=model;chooseTemplate(model.template);
+      message("已加入「"+profileName(model.template,working)+"」草稿，点「保存设置」完成导入。");
+    }};
+  });
+  $("shareTab").onclick=()=>{if($("sharePane").hidden)sharing.open()};
+  $("backToEditor").onclick=()=>{if(chosen)tab(true);else showTemplates()};
+  function tab(terms) {
+    sharing.reset();
+    $("templatePane").hidden=true;
+    $("templateTab").setAttribute("aria-pressed","false");
+    $("rulesPane").hidden=!terms;
+    $("apply").disabled=false;
+    $("rulesTab").disabled=false;
+    $("formatsTab").disabled=false;
+    $("formatsPane").hidden=terms;
+    $("rulesTab").setAttribute("aria-pressed",String(terms));
+    $("formatsTab").setAttribute("aria-pressed",String(!terms));
+  }
+  function chooseTemplate(id){
+    safe(()=>{
+      const next=working[id]||newProfile(id);
+      if(!configured&&!working[id]&&readPref(ns+"standaloneFormats"))next.formats=enabled.slice();
+      working[id]=next;chosen=id;draft=next;topic=null;
+      $("word").value="";$("sample").value="";
+      $("activeName").textContent=profileName(id,working);
+      buildFormats();
+      tab(true);
+      const cfg=compile(draft);
+      selectGroup(cfg.order[0]);
+      if(cfg.order.length===1){begin("root");message("可以先创建主题，也可以直接保存空白模板。")}
+    });
+  }
+  function showTemplates(){
+    sharing.reset();
+    if(topic){
+      if(!draft.formats.length){tab(false);message("切换前请至少勾选一种扫描格式。",true);return}
+      appendWord();working[chosen]=draft;cancelAction();
+    }
+    $("rulesPane").hidden=true;$("formatsPane").hidden=true;$("templatePane").hidden=false;
+    $("rulesTab").setAttribute("aria-pressed","false");$("formatsTab").setAttribute("aria-pressed","false");
+    $("templateTab").setAttribute("aria-pressed","true");
+    $("rulesTab").disabled=$("formatsTab").disabled=!chosen;
+    $("apply").disabled=true;
+    $("templateList").replaceChildren();
+    const imports=Object.values(working).filter(m=>isImported(m.template)).map(m=>({
+      id:m.template,label:m.label,summary:"导入的模板 · 可独立编辑和分享",groups:[]
+    }));
+    for(const t of [...imports,...templates]){
+      const card=node("button");card.dataset.template=t.id;
+      card.setAttribute("aria-pressed",String(t.id===chosen));
+      const entries=working[t.id]?.nodes.filter(n=>n.parent===null&&n.id!==REJECT).map(n=>n.name)||t.groups.map(g=>g[0]);
+      const examples=entries.slice(0,3).join(" · ")+(entries.length>3?" 等":"");
+      const badge=t.id===chosen?"当前选择":working[t.id]?(profiles[t.id]?"已保存":"草稿"):entries.length?entries.length+" 个一级主题":"";
+      card.append(node("em",badge),node("strong",t.label),node("small",t.summary),node("span",examples||"＋ 从第一个主题开始"));
+      card.onclick=()=>chooseTemplate(t.id);
+      $("templateList").append(card);
+    }
+    $("templatePane").scrollTop=0;
+    message("点击模板进入编辑。点「保存设置」生效，取消会放弃本轮修改。");
+  }
+  $("templateTab").onclick=showTemplates;
+  function updateSample(){
+    const text=$("sample").value.trim();
+    $("wordCount").textContent=splitTerms($("terms").value).length+" 个关键词";
+    if(!text){$("match").textContent="";return}
+    const cfg=compile(draft);
+    if(topic===REJECT){
+      const result=assess(text,signals(),cfg,draft.allow||"");
+      $("match").textContent="仅按文件名试分 · "+result.decision+" · "+result.why;
+      return;
+    }
+    const res=classify(text,"",0,cfg);
+    $("match").textContent=pathLabel(res.subject,cfg)+(res.ambiguous?"　同名分支同时命中，请手动指定":res.keyword?"　·　命中「"+res.keyword+"」":"");
+  }
+  function edit(){
+    draft.nodes.find(n=>n.id===topic).terms=$("terms").value;
+    hint();updateSample();
+  }
+  function appendWord(){
+    if(!$("word").value.trim())return;
+    $("terms").value=splitTerms($("terms").value+"、"+$("word").value).join("、");
+    $("word").value="";edit();
+  }
+  function cancelAction(){
+    mode=null;
+    $("createPane").hidden=true;
+    $("destinations").hidden=true;
+    $("newName").value="";
+    hint();
+  }
+  function selectGroup(id){
+    if(topic)appendWord();
+    topic=id;
+    cancelAction();
+    const cfg=compile(draft),cur=cfg.map.get(id),depth=cfg.chains.get(id).length;
+    $("editing").textContent=id===REJECT?"筛选规则":pathLabel(id,cfg);
+    $("editor").classList.toggle("screenEditor",id===REJECT);
+    $("allowPanel").hidden=id!==REJECT;
+    $("allowTerms").value=draft.allow||"";
+    $("termLabel").textContent=id===REJECT?"文件名排除词（黑名单）":"匹配关键词";
+    $("level").textContent=id===REJECT?"排除规则":("第 "+depth+" 级"+(cfg.live.has(id)?"":" · 已停用"));
+    $("toggle").textContent=cur.on?(id===REJECT?"停用排除词":"停用"):(id===REJECT?"启用排除词":"启用");
+    for(const key of ["newChild","rename","move"])$(key).hidden=id===REJECT;
+    $("newChild").disabled=depth===3;
+    $("newChild").title=depth===3?"目录最多支持三级":"在此主题下新建";
+    $("reset").hidden=defaultKeywords(id,draft.template)===undefined;
+    $("ranks").hidden=id===REJECT;
+    $("rankInherit").hidden=!cur.parent;
+    for(const [level,key] of [[null,"rankInherit"],[0,"rank0"],[1,"rank1"],[2,"rank2"]]){
+      const selected=cur.priority??(cur.parent?null:0);
+      $(key).setAttribute("aria-pressed",String(level===selected));
+      $(key).onclick=()=>safe(()=>{
+        appendWord();draft=revise(draft,id,{priority:level});selectGroup(id);
+      });
+    }
+    $("terms").value=cur.terms;
+    $("priority").textContent=id===REJECT&&!cur.on?"排除词已停用，保留词和文件内容判断仍有效。":!cfg.live.has(id)?(cur.on?"上级已停用。请先启用对应的上级。":"此分支及下级暂停参与分类。"):
+      id===REJECT?"命中排除词时会检查是否也有文献线索。有冲突的文件进入「需要确认」。":"当前为「"+priorityNames[cfg.rank(id)]+"」。多个主题命中时，先比较优先级，再比较关键词。手动选择优先。";
+    const branch=doc.createDocumentFragment();
+    for(const key of cfg.order){
+      const n=cfg.map.get(key),depth=cfg.chains.get(key).length;
+      const b=node("button");b.dataset.id=key;b.title=pathLabel(key,cfg);
+      b.setAttribute("aria-pressed",String(key===id));
+      b.style.paddingLeft=(10+(depth-1)*16)+"px";
+      if(cfg.rank(key)>0&&key!==REJECT)b.append(node("span",cfg.rank(key)===2?"★★":"★"));
+      if(b.firstChild)b.firstChild.className="star";
+      if(depth>1)b.append(node("span","└ "));
+      b.append(doc.createTextNode(key===REJECT?"筛选规则":n.name));
+      if(!cfg.live.has(key))b.append(node("small"," 已停用"));
+      b.onclick=()=>selectGroup(key);
+      branch.append(b);
+    }
+    $("topics").replaceChildren(branch);
+    $("topics").querySelector('[aria-pressed="true"]').scrollIntoView({block:"nearest"});
+    $("editor").scrollTop=0;updateSample();
+  }
+  function perform(){
+    return safe(()=>{
+      if(!mode)return true;
+      if(mode==="move")throw Error("请先选定上级，或取消移动。");
+      const name=cleanName($("newName").value);
+      appendWord();
+      let id=topic;
+      if(mode==="rename")draft=revise(draft,id,{name});
+      else {
+        id="node-"+Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,"0")).join("");
+        draft=createNode(draft,mode==="child"?topic:null,name,id);
+      }
+      selectGroup(id);$("terms").focus();return true;
+    });
+  }
+  function begin(action){
+    cancelAction();appendWord();mode=action;
+    const cfg=compile(draft),cur=cfg.map.get(topic);
+    $("editor").scrollTop=0;
+    $("createPane").hidden=false;
+    $("promptName").textContent=({root:"新建一级主题",child:"添加到「"+cur.name+"」下",rename:"修改主题名称",move:"选择新的上级 · 下级将一起移动"})[mode];
+    $("nameField").hidden=action==="move";
+    $("destinations").hidden=action!=="move";
+    if(action!=="move"){
+      $("createTopic").textContent=action==="rename"?"确定":"创建";
+      $("newName").value=action==="rename"?cur.name:"";
+      $("newName").focus();$("newName").select();return;
+    }
+    $("destinations").replaceChildren();
+    for(const parent of [null,...cfg.order]){
+      if(parent===REJECT||cfg.under(parent,topic)||parent===cur.parent)continue;
+      try {revise(draft,topic,{parent})}catch{continue}
+      const btn=node("button",parent?pathLabel(parent,cfg):"移到最外层（一级）");
+      btn.dataset.parent=parent||"";
+      btn.onclick=()=>safe(()=>{
+        appendWord();draft=revise(draft,topic,{parent});selectGroup(topic);
+      });
+      $("destinations").append(btn);
+    }
+    if(!$("destinations").children.length)$("destinations").textContent="没有可用的上级。请检查重名或三级深度限制。";
+  }
+  function buildFormats(){
+    $("extensions").replaceChildren();
+    for(const [group,exts] of formats){
+      const box=node("fieldset");box.append(node("legend",group));
+      for(const ext of exts){
+        const label=node("label"),c=node("input");c.type="checkbox";c.value=ext;
+        c.checked=draft.formats.includes(ext);
+        c.onchange=()=>{draft.formats=Array.from($("extensions").querySelectorAll("input:checked"),b=>b.value);hint()};
+        label.append(c,doc.createTextNode(ext));box.append(label);
+      }
+      $("extensions").append(box);
+    }
+  }
+  function openSettings(){
+    working=clone(profiles);chosen=null;topic=null;mode=null;
+    for(const id of ["word","newName","sample"])$(id).value="";
+    $("config").hidden=false;
+    for(const el of doc.body.children)if(el!==$("config"))el.inert=true;
+    $("restore").disabled=!configured||!recoverable();
+    if(configured)chooseTemplate(settings.template);
+    else showTemplates();
+  }
+  function closeSettings(){
+    $("config").hidden=true;
+    for(const el of doc.body.children)el.inert=false;
+    $("settings").focus();
+  }
+  $("settings").onclick=openSettings;
+  $("reviewRules").onclick=()=>{
+    openSettings();
+    if(!configured){
+      chooseTemplate("general");
+      selectGroup(REJECT);
+      message("当前未选模板。保存会使用人文社科通用模板，或先选择其他模板。");
+    }else selectGroup(REJECT);
+  };
+  $("allowTerms").oninput=()=>{draft.allow=$("allowTerms").value;hint();updateSample()};
+  $("rulesTab").onclick=()=>tab(true);$("formatsTab").onclick=()=>tab(false);
+  $("cancelSettings").onclick=closeSettings;
+  $("terms").oninput=edit;$("sample").oninput=updateSample;
+  $("addWord").onclick=()=>{appendWord();$("word").focus()};
+  $("newTopic").onclick=()=>begin("root");$("newChild").onclick=()=>begin("child");
+  $("rename").onclick=()=>begin("rename");$("move").onclick=()=>begin("move");
+  $("cancelAction").onclick=cancelAction;$("createTopic").onclick=perform;
+  $("toggle").onclick=()=>safe(()=>{
+    appendWord();
+    draft=revise(draft,topic,{on:!draft.nodes.find(n=>n.id===topic).on});
+    selectGroup(topic);
+  });
+  $("reset").onclick=()=>{
+    $("terms").value=defaultKeywords(topic,draft.template);$("word").value="";edit();
+  };
+  for(const id of ["word","newName"])$(id).onkeydown=e=>{
+    if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;
+    e.preventDefault();if(id==="word")appendWord();else perform();
+  };
+  $("restore").onclick=()=>safe(()=>{
+    if(!win.confirm("恢复上次保存前的目录、关键词和格式？本次未保存的修改会丢弃。"))return;
+    restorePrevious();closeSettings();onSaved(true);
+  });
+  $("apply").onclick=()=>safe(()=>{
+    if(!draft.formats.length){tab(false);message("至少勾选一种格式",true);return}
+    if(mode==="root"&&!$("newName").value.trim()&&draft.nodes.length===1)cancelAction();
+    if(mode){tab(true);if(!perform())return}
+    edit();appendWord();
+    const change=enabled.join()!==draft.formats.join();
+    saveTree(draft,working);reload();closeSettings();onSaved(change);
+  });
+}
+
+function mount(win,demo=null) {
+  const doc=win.document, $=id=>doc.getElementById(id);
+  const node=(tag,txt)=>{const n=doc.createElementNS("http://www.w3.org/1999/xhtml",tag); if(txt!==undefined)n.textContent=txt; return n};
+  const status=s=>{if (!win.closed) $("status").textContent=s};
+  // One shared, in-window chooser. Native HTML select popups overlap in
+  // Zotero's macOS chrome windows and can stop receiving mouse events.
+  let trigger=null;
+  const shade=$("shade"), options=$("options");
+  function closePicker() {
+    if (!trigger) return;
+    const prev=trigger;
+    trigger=null;
+    prev.setAttribute("aria-expanded","false");
+    shade.hidden=true;
+    options.replaceChildren();
+    if (prev.isConnected) prev.focus({preventScroll:true});
+  }
+  function pickerButton(btn,title,values,emptyLabel,changed,context="") {
+    btn.classList.add("pick");
+    btn.setAttribute("aria-haspopup","dialog");
+    btn.setAttribute("aria-controls","picker");
+    btn.setAttribute("aria-expanded","false");
+    const label=v=>!v?emptyLabel:values===choices?pathLabel(v):v;
+    function sync(v) {
+      btn.value=v;
+      btn.textContent=label(v);
+      btn.classList.toggle("filtered",!!v);
+      btn.setAttribute("aria-label",title+"，"+label(v)+(context?"，"+context:""));
+    }
+    sync("");
+    btn.onclick=()=>{
+      if (busy) return;
+      closePicker();
+      trigger=btn;
+      btn.setAttribute("aria-expanded","true");
+      $("pickTitle").textContent=title;
+      $("context").textContent=context;
+      $("context").hidden=!context;
+      let current;
+      options.classList.toggle("paths",values===choices);
+      for (const value of ["",...values]) {
+        if (title==="添加并列主题"&&(!value||[UNKNOWN,REJECT].includes(value)))continue;
+        const option=node("button",title==="指定主题"&&!value?"恢复推荐 · "+emptyLabel:label(value));
+        option.type="button";
+        option.value=value;
+        option.setAttribute("aria-pressed",String(value===btn.value));
+        if (value===btn.value) current=option;
+        option.onclick=()=>{
+          closePicker();
+          sync(value);
+          changed(value);
+        };
+        options.append(option);
+      }
+      shade.hidden=false;
+      (current||options.firstElementChild).focus();
+    };
+    return sync;
+  }
+  $("cancelPick").onclick=closePicker;
+  shade.onclick=e=>{if (e.target===shade) closePicker()};
+  win.addEventListener("keydown",e=>{
+    if (!trigger) return;
+    const items=Array.from(options.children);
+    const i=items.indexOf(doc.activeElement);
+    const step=options.classList.contains("paths")?1:2;
+    const moves={ArrowRight:1,ArrowLeft:-1,ArrowDown:step,ArrowUp:-step};
+    if (e.key==="Escape") closePicker();
+    else if (e.key==="Tab") {
+      const all=[$("cancelPick"),...items];
+      all[(all.indexOf(doc.activeElement)+(e.shiftKey?-1:1)+all.length)%all.length].focus();
+    } else if (e.key==="Home") items[0].focus();
+    else if (e.key==="End") items.at(-1).focus();
+    else if (Object.hasOwn(moves,e.key)) {
+      items[Math.max(0,Math.min(items.length-1,i+moves[e.key]))].focus();
+    } else return;
+    e.preventDefault();e.stopPropagation();
+  },true);
+  const refresh=()=>{render();doc.querySelector("main").scrollTop=0};
+  const resultFormats=[];
+  function syncResultFormats(){
+    const list=scanned?supported.filter(ext=>rows.some(r=>extension(r.name)===ext)):[...enabled];
+    resultFormats.splice(0,resultFormats.length,...list);
+    if(!list.includes($("format").value))filters.format("");
+  }
+  const filters={
+    subject:pickerButton($("subject"),"筛选主题",choices,"全部主题",refresh),
+    format:pickerButton($("format"),"筛选当前结果",resultFormats,"筛选格式",refresh),
+    state:pickerButton($("state"),"筛选状态",["可入库","重复","已有附件","需检查","已入库","待整理"],"全部状态",refresh)
+  };
+  function resetFilters() {
+    bucket="";$("query").value="";
+    for (const set of Object.values(filters)) set("");
+    doc.querySelector("main").scrollTop=0;
+  }
+  const date=t=>{const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")};
+
+  let rows=[],visible=[],busy=false,source="",scanned=false;
+  const scope=mountScanScope(win,(message,error)=>{
+    if(!scanned)syncResultFormats();
+    status(error||scanned?message:"扫描范围已保存，点击「扫描微信文件」或「选择文件夹」开始。");
+  });
+  let bucket="",cancelScan=false;
+  const tabs=new Map();
+  for(const key of ["",...buckets]){
+    const b=node("button",key||"全部");
+    if(key)b.dataset.kind=key;
+    const count=node("span");b.append(count);b.dataset.filter=key;
+    b.onclick=()=>{bucket=key;refresh()};
+    $("bucketBar").insertBefore(b,$("reviewRules"));
+    tabs.set(key,{b,count});
+  }
+  const showReason=reviewPanel(win,r=>{
+    const memory=readMemory();
+    for(const item of rows)if(item===r||r.hash&&item.hash===r.hash){
+      if(item!==r)item.verdict=null;
+      recheck(item,memory);
+    }
+    render();
+    status("已调整为「"+r.bucket+"」。"+(bucket&&bucket!==r.bucket?"切换到相应分组即可查看。":"")+"原件和已入库文献保持不变。");
+  });
+  const visibleFor=(r,filter)=>[r.override||r.subject,...(r.extra||[])].some(id=>matchesFilter(id,filter,$("nested").checked));
+  $("nested").onchange=refresh;
+  function tally() {
+    const selected=rows.filter(r=>r.selected), eligible=visible.filter(selectable);
+    $("chosen").textContent="已选 "+selected.length+" 份"+(selected.length?" · "+sizeText(selected.reduce((a,r)=>a+r.size,0)):"");
+    $("all").checked=!!eligible.length&&eligible.every(r=>r.selected);
+    $("all").indeterminate=!$("all").checked&&eligible.some(r=>r.selected);
+    $("all").disabled=busy||!eligible.length;
+    $("clear").disabled=busy||!selected.length;
+    $("save").disabled=busy||!selected.length;
+  }
+  function render() {
+    const q=norm($("query").value.trim());
+    const {value:s}=$("subject"),{value:f}=$("format"),{value:t}=$("state");
+    const filtered=rows.filter(r=>(!q||norm(r.name+" "+date(r.time)+" "+(r.aliases||[]).join(" ")).includes(q)) &&
+      visibleFor(r,s) && (!f||r.name.toUpperCase().endsWith("."+f)) && (!t||t===r.state));
+    for(const [key,{b,count}] of tabs){
+      b.setAttribute("aria-pressed",String(bucket===key));
+      count.textContent=key?filtered.filter(r=>r.bucket===key).length:filtered.length;
+    }
+    visible=filtered.filter(r=>!bucket||r.bucket===bucket);
+    if (scanned) {
+      const count=state=>rows.filter(r=>r.state===state).length;
+      $("summary").textContent=source+"　共 "+rows.length+" 份　可入库 "+count("可入库")+"　重复 "+count("重复")+"　已有附件 "+count("已有附件")+"　显示 "+visible.length;
+      $("empty").textContent=rows.length?"当前条件下没有文件，请调整筛选。":"没有匹配的文件。请检查上方「扫描格式」或改选文件夹。";
+    }
+    $("empty").hidden=!!visible.length;
+    $("table").hidden=!visible.length;
+    const frag=doc.createDocumentFragment();
+    for (const r of visible) {
+      const tr=node("tr"), eligible=r.state==="可入库";
+      const box=node("input");box.type="checkbox";box.checked=!!r.selected;box.disabled=busy||!eligible;
+      box.setAttribute("aria-label","选择 "+r.name);
+      tr.classList.toggle("chosen",box.checked);
+      box.onchange=()=>{r.selected=box.checked;tr.classList.toggle("chosen",box.checked);tally()};
+      const name=node("button",r.name);
+
+      if(demo){name.title="示例文件";name.onclick=()=>status("这是虚构的文件名，没有关联真实文献。")}
+      const col=node("td");col.append(name,node("small",extension(r.name)+"　"+date(r.time)+"　"+sizeText(r.size)+"　"+r.type));
+      if (r.aliases?.length) {
+        const aliases=node("small","另有 "+r.aliases.length+" 个相同副本，悬停查看文件名");
+        aliases.title=r.aliases.join("\n");col.append(aliases);
+      }
+      const cell=node("td");
+      if (eligible) {
+        const sel=node("button");
+        const paint=()=>sel.classList.toggle("manual",!!r.override);
+        const sync=pickerButton(sel,"指定主题",choices,pathLabel(r.subject),value=>{
+          r.override=value;
+          r.extra=(r.extra||[]).filter(id=>id!==(r.override||r.subject));
+          paint();
+          if (!visibleFor(r,$("subject").value)) {
+            status("已修改主题。该文件已移出当前筛选，可在「全部主题」中查看。");
+            render();
+            $("subject").focus();
+          } else render();
+        },r.name);
+        sync(r.override||"");
+        paint();
+        sel.title=r.override?"已手动指定，点此可恢复推荐":r.keyword?"命中「"+r.keyword+"」":"可手动指定主题";
+        cell.append(sel);
+        if(!r.override&&r.ambiguous)cell.append(node("small","同名分支命中，请指定路径"));
+        for(const id of r.extra||[]){
+          const remove=node("button","× "+pathLabel(id));
+          remove.className="extra drop";remove.title="移除此并列主题";
+          remove.onclick=()=>{r.extra=r.extra.filter(x=>x!==id);render()};
+          cell.append(remove);
+        }
+        const plus=node("button");
+        pickerButton(plus,"添加并列主题",choices,"＋ 并列主题",value=>{
+          if(value && value!==(r.override||r.subject) && ![UNKNOWN,REJECT].includes(value))
+            r.extra=Array.from(new Set([...(r.extra||[]),value]));
+          render();
+        },r.name);
+        plus.className="extra";
+        if(rules.rows.length)cell.append(plus);
+      } else cell.textContent=r.savedPath||[r.subject,...(r.extra||[])].map(id=>pathLabel(id)).join("、");
+      const state=node("td");
+      if (r.item) {
+        const btn=node("button",r.state+" ↗");
+        btn.title="在 Zotero 中定位";
+
+        state.append(btn);
+      } else state.textContent=r.state;
+      if (r.note) {state.title=r.note;state.append(node("small",r.note.length>24?r.note.slice(0,23)+"…":r.note))}
+      state.className=eligible?"ok":r.state==="需检查"?"focus":"muted";
+      const reason=node("td"),tag=node("button",r.bucket,"verdict"),basis=node("button",r.reason);
+      tag.className="verdict";tag.dataset.kind=r.bucket;basis.className="basis";
+      tag.title="查看判断依据并纠正";tag.setAttribute("aria-label",r.bucket+"，查看 "+r.name+" 的判断依据");
+      tag.onclick=basis.onclick=()=>showReason(r,tag);
+      reason.append(tag,basis);
+      const ck=node("td");ck.append(box);tr.append(ck,col,reason,cell,state);frag.append(tr);
+    }
+    $("list").replaceChildren(frag);tally();
+  }
+
+  $("all").onchange=()=>{for(const r of visible)if(selectable(r))r.selected=$("all").checked;render()};
+  $("clear").onclick=()=>{for(const r of rows)r.selected=false;render()};
+  $("query").oninput=refresh;
+
+  setupEditor(win,change=>{
+    let invalid=0;
+    const memory=readMemory();
+    $("currentTemplate").textContent=configured?profileName(settings.template):"未选模板";
+    for(const r of rows)if(!r.item){
+      const extras=(r.extra||[]).filter(id=>choices.includes(id));
+      if((r.override&&!choices.includes(r.override)) || extras.length!==(r.extra||[]).length){
+        if(r.override&&!choices.includes(r.override))r.override="";
+        r.selected=false;invalid++;
+      }
+      Object.assign(r,classify(r.name));
+      for(const alias of r.aliases||[]){
+        const alt=classify(alias);
+        if(combine(r.subject,alt.subject)===alt.subject)Object.assign(r,alt);
+      }
+      r.extra=extras.filter(id=>id!==(r.override||r.subject));
+    }
+    for(const r of rows)recheck(r,memory);
+    const prev=$("subject").value;
+    filters.subject(choices.includes(prev)?prev:"");
+    scope.sync();syncResultFormats();
+    if(!demo)rows.sort((a,b)=>buckets.indexOf(a.bucket)-buckets.indexOf(b.bucket)||b.time-a.time);
+    if(!scanned)$("summary").textContent="勾选上方格式后，扫描微信或选择文件夹。";
+    refresh();
+    status("设置已保存。全选仅勾选文献候选。"+(invalid?invalid+" 份文件的手动路径已停用，已取消勾选。":"")+(change?"新格式将在下次扫描时启用。":"已刷新建议。"));
+  });
+  $("save").onclick=()=>{
+    const pick=rows.filter(r=>r.selected&&r.state==="可入库");
+    if(!pick.length) return;
+    const review=pick.filter(requiresReview);
+    if(review.length){
+      const list=review.slice(0,6).map(r=>"「"+r.name+"」 · "+r.report.why).join("\n");
+      if(!win.confirm("其中 "+review.length+" 份需要复核或可能含有私人信息。\n"+list+
+        (review.length>6?"\n还有 "+(review.length-6)+" 份。":"")+
+        "\n这些文件会跳过联网识别。入库后仍可能随 Zotero 同步上传。确认已核对并继续吗？"))return;
+    }
+    if(demo){status("离线体验不会写入 Zotero。所选路径有 "+new Set(pick.flatMap(r=>[r.override||r.subject,...(r.extra||[])])).size+" 个，共 "+pick.length+" 份附件。");return}
+
+  };
+  $("summary").textContent="勾选上方格式后，扫描微信或选择文件夹。";
+  if(demo){
+    $("folder").hidden=true;
+    $("scan").textContent="按格式预演";
+    $("scan").onclick=()=>{
+      if(rows.some(r=>r.selected)&&!win.confirm("重新预演将清空当前文件勾选，继续吗？"))return;
+      showDemo(demo.filter(item=>enabled.includes(extension(item.name))));
+      scope.scanned();syncResultFormats();resetFilters();refresh();
+      status("这次预演只展示勾选格式的示例。样本不包含全部 21 种格式。");
+    };
+    $("online").closest("div").textContent="模拟书目 · 设置只保存在本浏览器，不会访问文件或 Zotero。";
+    $("save").textContent="预演归档";
+    function showDemo(list){
+    rows=list.map(item=>({...item,aliases:[],time:Date.now(),size:1000000,state:"可入库",...classify(item.name)}));
+    const memory=readMemory();for(const r of rows)recheck(r,memory);
+    }
+    showDemo(demo);
+    status("示例按模拟的文件名、页数与正文片段判断。点彩色标签查看原因或纠正。");
+    source="示例";scanned=true;
+  }
+  syncResultFormats();render();
+  $("currentTemplate").textContent=configured?profileName(settings.template):"未选模板";
+  if(!demo&&!configured)$("settings").click();
+}
+let processing=false;
+
+// Fictional excerpts are evaluated by the same classifier used by the XPI.
+mount(window,[
+  ["生成艺术与机器绘画.pdf","摘要 本文探讨机器绘画。关键词 生成艺术 参考文献",18],
+  ["电子发票制度研究.pdf","摘要 数字制度研究。关键词 发票管理 参考文献",12],
+  ["差旅报销单.docx","申请人签字 审批意见 单位盖章",0,true],
+  ["艺术生产中的文化劳动.epub","读书会出版社 ISBN 978-7-000-00000-1 目录",0],
+  ["电影中的视觉文化.pdf","Journal of Cinema · Abstract · Keywords · References",21],
+  ["读书会报名表.docx","填表日期 报名信息",0,true],
+  ["001扫描件.pdf","",155,false,"文字过少，可能为扫描件"],
+  ["古代小说叙事.pdf","摘要 叙事理论 关键词 小说 参考文献",28],
+  ["语言学与翻译研究.epub","文学出版社 目录",0],
+  ["人工智能美学_未发表初稿.docx","摘要 新媒介与美学。关键词 视觉文化",0],
+  ["课程讲义.pptx","",0,false,"此格式未解析正文"],
+  ["个人简历_AI产品实习生.pdf","求职意向 期望薪资",1],
+  ["马克思与社会批判.pdf","摘要 社会理论 关键词 社会批判",8],
+  ["康德的美学与伦理学.pdf","哲学出版社 目录",298],
+  ["毕业论文通知书.pdf","",1,false,"文字过少，可能为扫描件"]
+].map(([name,text,pages,table,warning],i)=>({
+  name,hash:"fictional-"+i,signals:signals(text,pages,"模拟抽样",!!table,warning)
+})));
+})();
+</script></body>
+</html>
