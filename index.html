@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>书斋 Shuzhai · 微信与本地文献整理工具</title>
+<meta name="description" content="从微信已下载的文件和本地文件夹中找出书籍与论文。用书斋比对重复文件、核对分类依据，按研究主题复制到指定文件夹。提供 Mac 和 Windows 独立版。">
+<meta name="theme-color" content="#faf8ef">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true"><defs>
+<symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.6 12.7c0-2.8 2.3-4.2 2.4-4.3A5.2 5.2 0 0 0 15.9 6c-1.8-.2-3.4 1-4.3 1-.8 0-2.2-1-3.6-1a5.5 5.5 0 0 0-4.6 2.8c-2 3.4-.5 8.5 1.3 11.1.9 1.3 1.9 2.7 3.3 2.6 1.3 0 1.9-.8 3.6-.8 1.6 0 2.1.8 3.6.8 1.5 0 2.4-1.3 3.3-2.6a12 12 0 0 0 1.5-3.1c-.1 0-2.4-1-2.4-4.1ZM15.3 4.3A5 5 0 0 0 16.5.6a5.2 5.2 0 0 0-3.4 1.8 4.8 4.8 0 0 0-1.2 3.5 4.3 4.3 0 0 0 3.4-1.6Z"/></symbol>
+<symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" d="M2 2h9.2v9.2H2zm10.8 0H22v9.2h-9.2zM2 12.8h9.2V22H2zm10.8 0H22V22h-9.2z"/></symbol>
+</defs></svg>
+<header><div class="wrap bar">
+<a href="#top" class="brand"><img src="mark.svg" alt="" width="42" height="42">书斋 <small>Shuzhai</small></a>
+<nav aria-label="主导航"><a href="#demo">试试分类</a><a href="#organize">保存方式</a><a href="#faq">常见问题</a></nav>
+<a class="navdl" href="#download">下载书斋</a></div></header>
+<main>
+<section class="wrap hero">
+<div class="intro">
+<p class="kicker">本地文献整理工具 <span>独立版 1.5.2</span></p>
+<h1>把散落的文献，<br>收进<em>书斋。</em></h1>
+<p class="lead">从微信下载目录和电脑文件夹中找出书与论文。<br class="wide">核对重复文件和分类建议，再按研究主题保存。</p>
+<div class="actions"><a class="btn" href="#mac"><svg aria-hidden="true"><use href="#apple"/></svg>下载 Mac 版</a><a class="btn outline" href="#win"><svg aria-hidden="true"><use href="#windows"/></svg>Windows 试用版</a></div>
+<p class="micro">无需注册　·　无需 Zotero　·　原件留在原处</p>
+</div>
+<img class="art" src="study.svg" width="680" height="570" fetchpriority="high" alt="圆窗前摊开的书、书签和一枝青叶，窗外是层山与落日">
+</section>
+<section id="demo" class="tint"><div class="wrap split">
+<div class="copy"><p class="kicker">筛选与查重</p><h2>这几份文件，<br>哪些值得留下？</h2>
+<p>同学转发的论文可能换过文件名，研究发票制度的论文也可能被当成票据。书斋会把判断依据列出来，让你逐份核对。</p>
+<p class="hint">点选任意一份样本，看看判断依据。</p></div>
+<div class="example">
+<div class="topline"><strong>文献收件箱</strong><small>虚构样本 · 4 份</small></div>
+<div id="files" role="group" aria-label="示例文献">
+<button type="button" aria-pressed="false"><i>PDF</i><span>电影研究.pdf</span><b>文献候选</b></button>
+<button type="button" aria-pressed="true"><i>PDF</i><span>电影研究（改名）.pdf</span><b>重复</b></button>
+<button type="button" aria-pressed="false"><i>PDF</i><span>电子发票制度研究.pdf</span><b>需要确认</b></button>
+<button type="button" aria-pressed="false"><i>DOC</i><span>差旅报销单.doc</span><b>疑似非学术</b></button>
+</div>
+<div class="reason" aria-live="polite"><strong>判断依据</strong><p id="explain">与《电影研究.pdf》内容完全一致，只是改了文件名。保留一份即可，两份原文件都会留在原处。</p></div>
+</div></div></section>
+<section id="organize" class="wrap split">
+<figure><a href="desktop.png" id="zoom"><img src="desktop.png" width="1140" height="800" alt="放大查看 Mac 版设置文献保存位置窗口，主题旁可指定已有文件夹"></a><figcaption>Mac 版界面截图 · 演示书目 · 点击放大</figcaption></figure>
+<div class="copy"><p class="kicker">分类与保存</p><h2>沿用你熟悉的<br>文件夹。</h2>
+<p>选一套分类模板，按自己的课题改关键词、主题层级和优先级。每份文献只按主主题复制一次。</p>
+<ul><li><strong>按主题建目录</strong>，例如「艺术理论 / 美学」。</li><li><strong>指定已有文件夹</strong>，把美学资料直接放进「第二章」。</li><li><strong>全部放在一起</strong>，方便一次整理一门课的阅读材料。</li></ul>
+</div>
+</section>
+<section class="download" id="download"><div class="wrap">
+<p class="kicker">书斋独立版 1.5.2</p><h2>下载到你的电脑</h2>
+<div class="systems">
+<article id="mac"><h3><svg aria-hidden="true"><use href="#apple"/></svg>Mac 版</h3><p class="spec">macOS 13 及以上 · Apple 芯片与 Intel</p>
+<p>打开 DMG，将「书斋」拖入「应用程序」，弹出磁盘映像，再从「应用程序」打开。</p>
+<p>已在 Apple 芯片上启动测试。仅有本地临时签名，未经 Apple 公证，系统可能阻止打开。<a href="https://support.apple.com/zh-cn/102445">查看 Apple 说明</a></p>
+<a class="btn" download href="downloads/v1.5.2/Shuzhai-1.5.2-macOS.dmg">下载 DMG · 438 KB</a></article>
+<article id="win"><h3><svg aria-hidden="true"><use href="#windows"/></svg>Windows 试用版</h3><p class="spec">Windows 10 / 11 · x64</p>
+<p>保存 EXE 后双击运行，无需安装书斋。若电脑缺少 WebView2 运行时，可从<a href="https://developer.microsoft.com/microsoft-edge/webview2/">微软官网</a>获取。</p>
+<p>此构建未签名，尚未在 Windows 真机上进行启动测试。系统可能显示安全提示。</p>
+<a class="btn" download href="downloads/v1.5.2/Shuzhai-1.5.2-Windows-x64.exe">下载 EXE · 6.2 MB</a></article>
+</div>
+<p class="verify"><a download href="downloads/v1.5.2/SHA256SUMS.txt">下载 SHA-256 校验清单</a>　<span>如果校验值不一致，请勿运行。</span></p>
+</div></section>
+<section id="faq" class="wrap faq"><div><p class="kicker">使用指南</p><h2>常见问题</h2></div><div>
+<details open><summary>微信里的文件怎么整理？</summary><p>先在电脑微信中下载需要的文件。打开书斋，点「选择微信目录」，选中已下载文件所在的文件夹。也可以直接添加几个文件试用。书斋只处理你选定的范围，不读取聊天数据库。</p></details>
+<details><summary>除了 PDF、EPUB，还能扫哪些格式？</summary><p>主界面可展开选择 21 种格式。默认 PDF、EPUB，还可选 DOCX、DOC、WPS、ODT、RTF、PAGES、TXT、MD、CAJ、NH、KDH、MOBI、AZW、AZW3、DJVU、DJV、FB2、PPTX 和 PPT。</p><p>PDF 最多抽取前三页，EPUB、DOCX、ODT、TXT、MD 可提取部分信息。其余格式主要依靠文件名和格式判断。没有 OCR，扫描件请人工核对。</p></details>
+<details><summary>查重会删除文件或节省磁盘空间吗？</summary><p>查重能减少重复复制。书斋保留原件，新增副本仍会占用空间。内容完全相同的副本可跳过，同名但内容不同会加序号保存。不同译本、扫描件和批注版请手动判断。</p></details>
+<details><summary>能自己建分类、分享给同学吗？</summary><p>可以。在「目录与关键词」中，从人文社科通用、艺术学与美学、文学与语言学、哲学与思想史或自定义空白模板开始。可编辑三级主题、关键词与优先级。导出 JSON 即可分享规则，无需附带文献。分享前请检查私人关键词。</p></details>
+<details><summary>文献会上传吗？能同步到 Zotero 吗？</summary><p>独立版在电脑上完成扫描、分类和比对，不上传文献，也不直接同步到 Zotero。你可以把整理好的文件再导入 Zotero。若目标文件夹由网盘管理，文件会遵循该网盘的同步设置。对外分享 CSV 前请检查文件名和路径。</p></details>
+<details><summary>如何核对下载文件？</summary><p>下载校验清单，在下载目录执行对应命令，与清单中同名文件的 SHA-256 逐位比对。校验一致只能确认文件内容与发布版本相符。</p><p>Mac 终端</p><code>shasum -a 256 Shuzhai-1.5.2-macOS.dmg</code><p>Windows PowerShell</p><code>Get-FileHash .\Shuzhai-1.5.2-Windows-x64.exe -Algorithm SHA256</code></details>
+</div></section>
+</main>
+<footer><div class="wrap bar"><a class="brand" href="#top"><img src="mark.svg" width="34" height="34" alt="">书斋 <small>Shuzhai</small></a><small>© Mondwacht</small><a href="#download">下载独立版</a></div></footer>
+<dialog aria-label="文献保存位置界面"><button type="button" aria-label="关闭放大图">×</button><img src="desktop.png" alt="Mac 版设置文献保存位置界面"></dialog>
+</body>
+</html>
