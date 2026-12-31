@@ -1,6 +1,6 @@
 # 书斋独立版 1.5.2
 
-[Mac 安装包](Shuzhai-1.5.2-macOS.dmg) · [Windows 单文件](Shuzhai-1.5.2-Windows-x64.exe) · [SHA-256](SHA256SUMS.txt) · [官网](https://shuzhai.victoriousauk33.chatgpt.site/#download)
+[Mac 安装包](Shuzhai-1.5.2-macOS.dmg) · [Windows 单文件](Shuzhai-1.5.2-Windows-x64.exe) · [SHA-256](SHA256SUMS.txt) · [官网](https://mondwacht.github.io/zotero-shuzhai/#download)
 
 ### Mac
 

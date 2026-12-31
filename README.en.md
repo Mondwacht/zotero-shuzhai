@@ -2,7 +2,7 @@
 
 Sort research files from local folders and WeChat downloads. Review duplicates and suggested topics before copying selected items to your own folders. The desktop interface is in Chinese.
 
-[中文](README.md) · [Public website](https://shuzhai.victoriousauk33.chatgpt.site/) · [SHA-256](downloads/v1.5.2/SHA256SUMS.txt) · [Privacy](PRIVACY.md)
+[中文](README.md) · [Public website](https://mondwacht.github.io/zotero-shuzhai/) · [SHA-256](downloads/v1.5.2/SHA256SUMS.txt) · [Privacy](PRIVACY.md)
 
 ## Standalone desktop version 1.5.2
 
@@ -13,4 +13,4 @@ Start with a small folder. Choose a template, select file formats, review the re
 
 ![Folder settings using sample data](docs/screenshots/desktop-1.5.2.png)
 
-This repository is private. Share the [public download page](https://shuzhai.victoriousauk33.chatgpt.site/#download) with readers. The source tree and build instructions here cover the separate [Zotero plugin](ZOTERO.en.md).
+Share the [public download page](https://mondwacht.github.io/zotero-shuzhai/#download) with readers. The source tree and build instructions here cover the separate [Zotero plugin](ZOTERO.en.md).
